@@ -151,7 +151,6 @@ $mobile_socials
   <div class="container">
 
     <header class="page-header">
-      <p class="breadcrumb"><a href="../../">Domov</a><span class="sep">/</span><a href="../">$cat_display</a><span class="sep">/</span>$title</p>
       <h1 class="page-title">$title</h1>
     </header>
 
@@ -159,7 +158,6 @@ $mobile_socials
       <ul class="project-hero-meta">
         <li><span class="label">Datum</span><span class="value">$date</span></li>
         <li><span class="label">Lokacija</span><span class="value">Slovenija</span></li>
-        <li><span class="label">Finalnih kadrov</span><span class="value">$count</span></li>
       </ul>
       <p class="description">Fotografska zgodba projekta "$title". Meta podatke lahko urediš direktno v tem HTML-ju.</p>
     </section>

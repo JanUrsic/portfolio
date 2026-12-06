@@ -220,7 +220,7 @@ button { font-family: inherit; cursor: pointer; background: none; border: 0; col
   padding: 0 36px;
 }
 .page-header {
-  padding: 32px 0 64px;
+  padding: 32px 0 32px;
 }
 .breadcrumb {
   font-size: 11px;
@@ -236,12 +236,12 @@ button { font-family: inherit; cursor: pointer; background: none; border: 0; col
 .breadcrumb a:hover { color: #fff; }
 .breadcrumb .sep { margin: 0 8px; color: rgba(255,255,255,0.3); }
 .page-title {
-  font-size: clamp(48px, 8vw, 112px);
+  font-size: clamp(26px, 3vw, 44px);
   font-weight: 700;
   letter-spacing: -0.02em;
-  line-height: 0.95;
+  line-height: 1.1;
   text-transform: uppercase;
-  margin-bottom: 16px;
+  margin-bottom: 0;
 }
 .page-subtitle {
   font-size: clamp(15px, 1.4vw, 19px);
@@ -562,8 +562,8 @@ button { font-family: inherit; cursor: pointer; background: none; border: 0; col
 
   .page { padding-top: 90px; }
   .container { padding: 0 18px; }
-  .page-header { padding: 24px 0 48px; }
-  .page-title { font-size: clamp(40px, 12vw, 72px); }
+  .page-header { padding: 16px 0 24px; }
+  .page-title { font-size: clamp(24px, 7vw, 34px); }
 
   .projects { grid-template-columns: 1fr; gap: 32px; padding-bottom: 72px; }
   .gallery { column-count: 1; column-gap: 0; }
