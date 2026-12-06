@@ -430,7 +430,8 @@
 
     .panel-content { padding: 0 22px 70px; }
     .panel-num { font-size: 10px; margin-bottom: 12px; }
-    .panel-title { font-size: clamp(48px, 16vw, 96px); }
+    /* 13.5vw: najdaljša beseda (KOMERCIALNO) se vedno prilega širini */
+    .panel-title { font-size: clamp(32px, calc(12.6vw - 4px), 96px); }
     .panel-desc { font-size: 15px; margin-bottom: 22px; }
     .panel-cta { padding: 12px 18px; font-size: 10px; letter-spacing: 3px; }
 
@@ -440,6 +441,28 @@
     }
     .hero-arrow--prev { left: 12px; }
     .hero-arrow--next { right: 12px; }
+    .hero-arrow svg { width: 14px; height: 14px; }
+
+    /* Puščici spodaj desno (v višini gumba), da ne prekrivata fotografije */
+    .hero-arrow { top: auto; bottom: 70px; transform: none; }
+    .hero-arrow:hover:not(:disabled) { transform: scale(1.08); }
+    .hero-arrow--prev { left: auto; right: 64px; }
+    .hero-arrow--next { right: 14px; }
+  }
+
+  /* ==========================================================
+     RESPONSIVE — TELEFON LEŽEČE (nizek zaslon)
+     ========================================================== */
+  @media (max-height: 520px) and (orientation: landscape) {
+    .nav { padding-top: 10px; padding-bottom: 10px; }
+    .panel-content { padding: 0 72px 28px 32px; }
+    .panel-title { font-size: clamp(36px, 15vh, 72px); margin-bottom: 8px; }
+    .panel-desc { font-size: 13px; margin-bottom: 14px; max-width: 420px; }
+    .panel-cta { padding: 10px 16px; font-size: 10px; letter-spacing: 3px; }
+    .hero-arrow { width: 40px; height: 40px; top: auto; bottom: 28px; transform: none; }
+    .hero-arrow:hover:not(:disabled) { transform: scale(1.08); }
+    .hero-arrow--prev { left: auto; right: 66px; }
+    .hero-arrow--next { right: 18px; }
     .hero-arrow svg { width: 14px; height: 14px; }
   }
 

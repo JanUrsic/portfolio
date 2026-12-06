@@ -573,8 +573,13 @@ button { font-family: inherit; cursor: pointer; background: none; border: 0; col
   .footer { flex-direction: column; gap: 10px; text-align: center; padding: 36px 18px; }
 
   .lightbox-close, .lightbox-prev, .lightbox-next { width: 40px; height: 40px; }
-  .lightbox-prev { left: 12px; }
-  .lightbox-next { right: 12px; }
+  /* Na telefonu: slika čez celo širino, puščici spodaj (ne prekrivata slike) */
+  .lightbox { padding: 64px 0 84px; }
+  .lightbox-close { top: 14px; right: 14px; }
+  .lightbox-prev, .lightbox-next { top: auto; bottom: 22px; transform: none; }
+  .lightbox-prev { left: 18px; }
+  .lightbox-next { right: 18px; }
+  .lightbox-counter { bottom: 36px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
