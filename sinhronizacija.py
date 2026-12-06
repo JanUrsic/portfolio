@@ -450,6 +450,19 @@ def extract_title_from_html(html_path: Path) -> str | None:
         pass
     return None
 
+def extract_date_from_html(html_path: Path) -> str | None:
+    """Prebere vrednost 'Datum' iz meta podatkov projektnega HTML-ja."""
+    if not html_path.is_file():
+        return None
+    try:
+        content = html_path.read_text(encoding="utf-8")
+        m = re.search(r'<span class="label">Datum</span><span class="value">([^<]*)</span>', content)
+        if m:
+            return m.group(1).strip()
+    except Exception:
+        pass
+    return None
+
 def build_gallery_html(count: int, title: str) -> str:
     lines = []
     for i in range(1, count + 1):
@@ -568,7 +581,7 @@ def regenerate_category(cat_upper: str, cat_slug: str, cat_display: str, cat_sub
         </div>
         <div class="project-info">
           <h2 class="project-title">{title}</h2>
-          <p class="project-meta">{count} kadrov</p>
+          <p class="project-meta">{extract_date_from_html(DST / cat_slug / slug / "index.html") or ""}</p>
         </div>
       </a>'''
         cards.append(card)
