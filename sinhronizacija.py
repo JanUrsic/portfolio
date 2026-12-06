@@ -316,11 +316,7 @@ $mobile_socials
 <main class="page">
   <div class="container">
 
-    <header class="page-header">
-      <p class="breadcrumb"><a href="../">Domov</a><span class="sep">/</span>$cat_display</p>
-      <h1 class="page-title">$cat_display</h1>
-      <p class="page-subtitle">$cat_subtitle</p>
-    </header>
+    <h1 class="sr-only">$cat_display</h1>
 
     <section class="projects" aria-label="Projekti — $cat_display_lower">
 
