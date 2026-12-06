@@ -80,18 +80,12 @@ SVG_TT = '<svg viewBox="0 0 24 24"><path d="M19.6 6.3c-1.4-.9-2.3-2.4-2.5-4.1V2h
 
 def make_nav_socials():
     return "\n".join([
-        f'    <li><a href="#" target="_blank" rel="noopener" aria-label="Instagram">{SVG_IG}</a></li>',
-        f'    <li><a href="#" target="_blank" rel="noopener" aria-label="Facebook">{SVG_FB}</a></li>',
-        f'    <li><a href="#" target="_blank" rel="noopener" aria-label="YouTube">{SVG_YT}</a></li>',
-        f'    <li><a href="#" target="_blank" rel="noopener" aria-label="TikTok">{SVG_TT}</a></li>',
+        f'    <li><a href="https://www.instagram.com/janursic/" target="_blank" rel="noopener" aria-label="Instagram">{SVG_IG}</a></li>',
     ])
 
 def make_mobile_socials():
     return "\n".join([
-        f'    <a href="#" target="_blank" rel="noopener" aria-label="Instagram">{SVG_IG}</a>',
-        f'    <a href="#" target="_blank" rel="noopener" aria-label="Facebook">{SVG_FB}</a>',
-        f'    <a href="#" target="_blank" rel="noopener" aria-label="YouTube">{SVG_YT}</a>',
-        f'    <a href="#" target="_blank" rel="noopener" aria-label="TikTok">{SVG_TT}</a>',
+        f'    <a href="https://www.instagram.com/janursic/" target="_blank" rel="noopener" aria-label="Instagram">{SVG_IG}</a>',
     ])
 
 # ═══════════════════════════════════════════════════════════════════
