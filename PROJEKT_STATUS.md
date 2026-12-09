@@ -3,7 +3,7 @@
 **Namen tega dokumenta:** komplet handoff za vsako prihodnjo Claude sejo. Preberi tega preden karkoli delaš.
 
 **Ustvarjeno:** december 2026
-**Zadnja posodobitev:** 6. december 2026
+**Zadnja posodobitev:** 9. december 2026
 
 ---
 
@@ -214,6 +214,12 @@ Za **globalno spremembo** vseh socials hkrati: uredi template v `objavi_web.py` 
 5. **Big files + sips crash** — originalne Canon R6 fotke (10-15MB) včasih sips ne zmore v enem try-u. Script ima retry 3-krat z backoff.
 
 6. **GitHub Pages deprecated** — stari URL (janursic.github.io/portfolio) morda še kaže staro verzijo. **Disable GitHub Pages** v Settings → Pages → Source: None, da ne confuzira.
+
+7. **Popravki iz oblaka + lokalna mapa (9. 12. 2026)** — če Claude popravlja stran direktno na GitHubu, lokalna mapa zaostane in push iz `objavi_web.py` je bil zavrnjen, vmesnik pa je vseeno javil "Objavljeno". Popravljeno: skripta zdaj pred objavo in pred pushem naredi `git pull --rebase`, ob napaki pa jasno izpiše "NISO na spletu". Backup veja pred združitvijo: `backup-pred-zdruzitvijo-2026-12-09`.
+
+8. **Kategorijske strani so ročno urejene** — na GitHubu so skriti podvojeni projekti (npr. `animabit-zakljucni-nastop`, `naj-sportnik-obcine-kamnik-2025`, `narodne-nose-2025`), `lelosi-lelosport` je prikazan brez fotk. Zato `objavi_web.py` kategorijske strani NE generira več na novo, ampak samo doda/posodobi kartico novega projekta na vrh (`add_card_to_category`). `trgovina-mr-pet-btc` je skrit (podvojen z `mr-pet-btc`), mapa ostaja — čaka Janovo odločitev.
+
+9. **Slugi s šumniki** — macOS da imena razstavljena (NFD), zato so nastali slugi kot `naj-s-portnik-obc-ine`. Popravljeno v `objavi_web.py` (unicodedata normalizacija). Obstoječe pokvarjene mape so ostale (živi linki), brisanje samo z Janovo potrditvijo.
 
 ---
 
