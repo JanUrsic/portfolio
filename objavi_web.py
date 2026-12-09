@@ -30,6 +30,7 @@ import sys
 import tempfile
 import threading
 import time
+import unicodedata
 import webbrowser
 from datetime import datetime
 from pathlib import Path
@@ -64,26 +65,18 @@ PORTFOLIO_LIVE_URL = "https://portfolio-uing.netlify.app"
 # SVG IKONE
 # ═══════════════════════════════════════════════════════════════════
 
-SVG_IG = '<svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4 1 .5.4.8.8 1 1.4.2.4.4 1 .4 2.2.1 1.2.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-1 1.4-.4.5-.8.8-1.4 1-.4.2-1 .4-2.2.4-1.2.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-1-.5-.4-.8-.8-1-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 1-1.4.4-.5.8-.8 1.4-1 .4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 3.1c2.7 0 4.9 2.2 4.9 4.9s-2.2 4.9-4.9 4.9-4.9-2.2-4.9-4.9 2.2-4.9 4.9-4.9zm0 8.1c1.7 0 3.2-1.4 3.2-3.2s-1.4-3.2-3.2-3.2-3.2 1.4-3.2 3.2 1.4 3.2 3.2 3.2zm6.2-8.3c0 .6-.5 1.1-1.1 1.1s-1.1-.5-1.1-1.1.5-1.1 1.1-1.1 1.1.5 1.1 1.1z"/></svg>'
+SVG_IG = '<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zM7.6 3.8h8.8a3.8 3.8 0 0 1 3.8 3.8v8.8a3.8 3.8 0 0 1-3.8 3.8H7.6a3.8 3.8 0 0 1-3.8-3.8V7.6a3.8 3.8 0 0 1 3.8-3.8zM12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10zM12 8.7a3.3 3.3 0 1 0 0 6.6a3.3 3.3 0 1 0 0-6.6zM17.3 5.5a1.2 1.2 0 1 0 0 2.4a1.2 1.2 0 1 0 0-2.4z"/></svg>'
 SVG_FB = '<svg viewBox="0 0 24 24"><path d="M22 12c0-5.5-4.5-10-10-10S2 6.5 2 12c0 5 3.7 9.1 8.4 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7C18.3 21.1 22 17 22 12z"/></svg>'
 SVG_YT = '<svg viewBox="0 0 24 24"><path d="M21.6 7.2c-.2-.9-.9-1.6-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4c-.9.2-1.6.9-1.8 1.8C2 8.8 2 12 2 12s0 3.2.4 4.8c.2.9.9 1.6 1.8 1.8 1.6.4 7.8.4 7.8.4s6.2 0 7.8-.4c.9-.2 1.6-.9 1.8-1.8.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3-5.2 3z"/></svg>'
 SVG_TT = '<svg viewBox="0 0 24 24"><path d="M19.6 6.3c-1.4-.9-2.3-2.4-2.5-4.1V2h-3.2v12.7c0 1.5-1.2 2.7-2.7 2.7-1.5 0-2.7-1.2-2.7-2.7s1.2-2.7 2.7-2.7c.3 0 .5 0 .8.1V8.7c-.3 0-.5-.1-.8-.1-3.3 0-5.9 2.6-5.9 5.9s2.6 5.9 5.9 5.9 5.9-2.6 5.9-5.9V8.1c1.3.9 2.8 1.5 4.4 1.5V6.4c-.6 0-1.3 0-1.9-.1z"/></svg>'
 
+INSTAGRAM_URL = "https://www.instagram.com/janursic/"
+
 def nav_socials():
-    return "\n".join([
-        f'    <li><a href="#" target="_blank" rel="noopener" aria-label="Instagram">{SVG_IG}</a></li>',
-        f'    <li><a href="#" target="_blank" rel="noopener" aria-label="Facebook">{SVG_FB}</a></li>',
-        f'    <li><a href="#" target="_blank" rel="noopener" aria-label="YouTube">{SVG_YT}</a></li>',
-        f'    <li><a href="#" target="_blank" rel="noopener" aria-label="TikTok">{SVG_TT}</a></li>',
-    ])
+    return f'    <li><a href="{INSTAGRAM_URL}" target="_blank" rel="noopener" aria-label="Instagram">{SVG_IG}</a></li>'
 
 def mobile_socials():
-    return "\n".join([
-        f'    <a href="#" target="_blank" rel="noopener" aria-label="Instagram">{SVG_IG}</a>',
-        f'    <a href="#" target="_blank" rel="noopener" aria-label="Facebook">{SVG_FB}</a>',
-        f'    <a href="#" target="_blank" rel="noopener" aria-label="YouTube">{SVG_YT}</a>',
-        f'    <a href="#" target="_blank" rel="noopener" aria-label="TikTok">{SVG_TT}</a>',
-    ])
+    return f'    <a href="{INSTAGRAM_URL}" target="_blank" rel="noopener" aria-label="Instagram">{SVG_IG}</a>'
 
 # ═══════════════════════════════════════════════════════════════════
 # HTML TEMPLATE — projektna stran
@@ -137,7 +130,6 @@ $mobile_socials
 <main class="page">
   <div class="container">
     <header class="page-header">
-      <p class="breadcrumb"><a href="../../">Domov</a><span class="sep">/</span><a href="../">$cat_display</a><span class="sep">/</span>$title</p>
       <h1 class="page-title">$title</h1>
     </header>
 
@@ -294,11 +286,7 @@ $mobile_socials
 
 <main class="page">
   <div class="container">
-    <header class="page-header">
-      <p class="breadcrumb"><a href="../">Domov</a><span class="sep">/</span>$cat_display</p>
-      <h1 class="page-title">$cat_display</h1>
-      <p class="page-subtitle">$cat_subtitle</p>
-    </header>
+    <h1 class="sr-only">$cat_display</h1>
 
     <section class="projects" aria-label="Projekti — $cat_display_lower">
 $cards
@@ -349,13 +337,20 @@ $cards
 # ═══════════════════════════════════════════════════════════════════
 
 def slugify(text: str) -> str:
-    """URL slug: 'Naj Športnik' → 'naj-sportnik'."""
+    """URL slug: 'Naj Športnik' → 'naj-sportnik'.
+
+    macOS imena map/datotek pišejo šumnike razstavljeno (s + strešica),
+    zato najprej normaliziramo v NFC, sicer 'š' postane 's-'."""
+    text = unicodedata.normalize("NFC", text)
     trans = str.maketrans({
         "č": "c", "š": "s", "ž": "z", "ć": "c", "đ": "d",
         "Č": "c", "Š": "s", "Ž": "z", "Ć": "c", "Đ": "d",
         "á": "a", "é": "e", "í": "i", "ó": "o", "ú": "u",
     })
     text = text.translate(trans).lower()
+    # ostali naglasi (ä, ö, ü …) → osnovna črka
+    text = "".join(ch for ch in unicodedata.normalize("NFKD", text)
+                   if not unicodedata.combining(ch))
     text = re.sub(r"[^a-z0-9]+", "-", text)
     return text.strip("-") or "projekt"
 
@@ -407,7 +402,6 @@ def build_meta_html(count: int, date: str, location: str) -> str:
         rows.append(f'        <li><span class="label">Datum</span><span class="value">{html.escape(date.strip())}</span></li>')
     if location.strip():
         rows.append(f'        <li><span class="label">Lokacija</span><span class="value">{html.escape(location.strip())}</span></li>')
-    rows.append(f'        <li><span class="label">Finalnih kadrov</span><span class="value">{count}</span></li>')
     return "\n".join(rows)
 
 def extract_title_from_html(html_path: Path):
@@ -416,6 +410,19 @@ def extract_title_from_html(html_path: Path):
     try:
         content = html_path.read_text(encoding="utf-8")
         m = re.search(r'<h1 class="page-title">([^<]+)</h1>', content)
+        if m:
+            return html.unescape(m.group(1).strip())
+    except Exception:
+        pass
+    return None
+
+def extract_date_from_html(html_path: Path):
+    """Prebere vrednost 'Datum' iz meta podatkov projektnega HTML-ja (za kartico)."""
+    if not html_path.is_file():
+        return None
+    try:
+        content = html_path.read_text(encoding="utf-8")
+        m = re.search(r'<span class="label">Datum</span><span class="value">([^<]*)</span>', content)
         if m:
             return m.group(1).strip()
     except Exception:
@@ -448,8 +455,52 @@ def render_project_page(cat_slug: str, slug: str, title: str, photo_count: int,
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(PROJECT_TEMPLATE.substitute(data), encoding="utf-8")
 
+def build_card_html(slug: str, title: str, date: str) -> str:
+    safe_title = html.escape(title)
+    return f'''      <a href="{slug}/" class="project-card reveal">
+        <div class="project-cover">
+          <img src="{slug}/photos/cover.jpg" alt="{safe_title}" loading="lazy">
+        </div>
+        <div class="project-info">
+          <h2 class="project-title">{safe_title}</h2>
+          <p class="project-meta">{date}</p>
+        </div>
+      </a>'''
+
+def add_card_to_category(cat_slug: str, slug: str):
+    """Doda (ali posodobi) kartico enega projekta v obstoječo kategorijsko stran.
+
+    Obstoječe strani NE generira na novo: kategorijske strani so ročno urejene
+    (skriti podvojeni projekti, vrstni red), zato se dotaknemo samo te kartice.
+    Nov projekt gre na vrh. Če strani še ni, jo zgradi iz nič."""
+    page = DST / cat_slug / "index.html"
+    proj_html = DST / cat_slug / slug / "index.html"
+    title = extract_title_from_html(proj_html) or slug
+    date = html.escape(html.unescape(extract_date_from_html(proj_html) or ""))
+    card = build_card_html(slug, title, date)
+
+    if not page.is_file():
+        render_category_page(cat_slug)
+        return
+    content = page.read_text(encoding="utf-8")
+    existing = re.compile(
+        r'      <a href="' + re.escape(slug) + r'/" class="project-card[^"]*">.*?</a>', re.S)
+    if existing.search(content):
+        content = existing.sub(lambda m: card, content, count=1)
+    else:
+        m = re.search(r'<section class="projects"[^>]*>\n', content)
+        if not m:
+            render_category_page(cat_slug)
+            return
+        # odstrani "Projekti kmalu..." placeholder, če je
+        content = re.sub(r'\n?      <p style="[^"]*">Projekti kmalu\.\.\.</p>', '', content)
+        m = re.search(r'<section class="projects"[^>]*>\n\n?', content)
+        content = content[:m.end()] + card + "\n\n" + content[m.end():]
+    page.write_text(content, encoding="utf-8")
+
 def render_category_page(cat_slug: str):
-    """Preskeniraj vse projekte v ~/Documents/PORTFOLIO/{cat_slug}/ in generiraj kategorijsko stran."""
+    """Preskeniraj vse projekte v ~/Documents/PORTFOLIO/{cat_slug}/ in generiraj kategorijsko stran.
+    Uporablja se samo, če kategorijska stran še ne obstaja (glej add_card_to_category)."""
     cat_display, cat_subtitle = CATEGORIES[cat_slug]
     cat_dir = DST / cat_slug
 
@@ -462,11 +513,11 @@ def render_category_page(cat_slug: str):
             cover = proj_dir / "photos" / "cover.jpg"
             if not cover.exists(): continue
             title = extract_title_from_html(index_html) or proj_dir.name
-            count = count_photos_in(proj_dir)
-            projects.append((proj_dir.name, title, count))
+            date = html.escape(html.unescape(extract_date_from_html(index_html) or ""))
+            projects.append((proj_dir.name, title, date))
 
     cards = []
-    for slug, title, count in projects:
+    for slug, title, date in projects:
         safe_title = html.escape(title)
         cards.append(f'''      <a href="{slug}/" class="project-card reveal">
         <div class="project-cover">
@@ -474,7 +525,7 @@ def render_category_page(cat_slug: str):
         </div>
         <div class="project-info">
           <h2 class="project-title">{safe_title}</h2>
-          <p class="project-meta">{count} kadrov</p>
+          <p class="project-meta">{date}</p>
         </div>
       </a>''')
 
@@ -501,19 +552,44 @@ def git_push(message: str) -> dict:
         except FileNotFoundError:
             pass
 
-    status = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True)
-    if not status.stdout.strip():
-        return {"pushed": False, "detail": "Ni sprememb za pushati."}
+    def run(*args, timeout=120):
+        return subprocess.run(["git", *args], capture_output=True, text=True, timeout=timeout)
 
-    subprocess.run(["git", "add", "-A"], check=True)
-    subprocess.run(["git", "commit", "-m", message], check=True, capture_output=True)
     try:
-        push = subprocess.run(["git", "push", "origin", "main"], capture_output=True, text=True, timeout=120)
-        if push.returncode == 0:
-            return {"pushed": True, "detail": "Objavljeno na GitHub Pages."}
-        return {"pushed": False, "detail": f"Push spodletel: {push.stderr[-300:]}"}
+        if run("status", "--porcelain").stdout.strip():
+            run("add", "-A")
+            commit = run("commit", "-m", message)
+            if commit.returncode != 0:
+                return {"pushed": False,
+                        "detail": f"Shranjevanje sprememb (git commit) ni uspelo: {(commit.stderr or commit.stdout)[-300:]}"}
+
+        # Najprej poberi morebitne spremembe z GitHuba (npr. popravke dizajna),
+        # nato pošlji. Brez tega GitHub push zavrne.
+        for attempt in range(2):
+            pull = git_sync()
+            if not pull["ok"]:
+                return {"pushed": False, "detail": pull["detail"]}
+            push = run("push", "origin", "main")
+            if push.returncode == 0:
+                return {"pushed": True, "detail": "Poslano na GitHub, Netlify objavlja."}
+        return {"pushed": False, "detail": f"Pošiljanje na GitHub ni uspelo: {push.stderr[-300:]}"}
     except subprocess.TimeoutExpired:
-        return {"pushed": False, "detail": "Push je trajal predolgo (timeout)."}
+        return {"pushed": False, "detail": "Pošiljanje na GitHub je trajalo predolgo (ni interneta?)."}
+
+def git_sync() -> dict:
+    """git pull --rebase z GitHuba. Ob konfliktu vse vrne nazaj in javi napako."""
+    os.chdir(DST)
+    try:
+        r = subprocess.run(["git", "pull", "--rebase", "--autostash", "origin", "main"],
+                           capture_output=True, text=True, timeout=120)
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "detail": "Povezava z GitHubom je trajala predolgo (ni interneta?)."}
+    if r.returncode == 0:
+        return {"ok": True, "detail": ""}
+    subprocess.run(["git", "rebase", "--abort"], capture_output=True)
+    return {"ok": False,
+            "detail": "Lokalna mapa in GitHub se ne ujemata (konflikt). Nič ni izgubljeno — "
+                      "pokliči Clauda, da ju združi. Podrobnosti: " + (r.stderr or r.stdout)[-300:]}
 
 # ═══════════════════════════════════════════════════════════════════
 # MULTIPART PARSER
@@ -615,6 +691,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if not files:
             return {"ok": False, "error": "Nisi dodal nobene fotke"}
 
+        # Pred generiranjem poberi zadnjo verzijo z GitHuba, da ne nastane konflikt.
+        pre = git_sync()
+        if not pre["ok"]:
+            return {"ok": False, "error": pre["detail"]}
+
         slug = slugify(project_name)
         project_dst = DST / category / slug
         photos_dst = project_dst / "photos"
@@ -649,7 +730,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
         # Generate HTML
         render_project_page(category, slug, project_name, processed, date, location, description)
-        render_category_page(category)
+        add_card_to_category(category, slug)
 
         # Push
         push_result = git_push(f"Dodan projekt: {project_name}")
@@ -944,7 +1025,12 @@ form.addEventListener('submit', async (e) => {
     const data = await resp.json();
     progress.classList.remove('show');
 
-    if (data.ok) {
+    if (data.ok && !data.pushed) {
+      result.className = 'error';
+      result.innerHTML = `<strong>⚠ Fotke so pripravljene, a NISO na spletu.</strong><br>`
+        + `${data.push_detail}<br><br><small>Fotke in strani so shranjene lokalno, nič ni izgubljeno.</small>`
+        + `<br><button type="button" class="reset" onclick="resetForm()">+ Dodaj nov projekt</button>`;
+    } else if (data.ok) {
       let html = `<strong>✅ Objavljeno!</strong><br>`;
       html += `Projekt: <strong>${data.photo_count} fotk</strong> obdelanih<br>`;
       html += `<strong>Živi link:</strong> <a href="${data.project_url}" target="_blank">${data.project_url}</a><br>`;
@@ -952,7 +1038,7 @@ form.addEventListener('submit', async (e) => {
       if (!data.pushed) {
         html += `<br><br><em>⚠ ${data.push_detail}</em> — fajli so lokalno posodobljeni, ampak git push ni uspel. Preveri GitHub Desktop.`;
       } else {
-        html += `<br><br><small>GitHub Pages redeploya v 1-2 min, nato naredi hard refresh (Cmd+Shift+R).</small>`;
+        html += `<br><br><small>Netlify objavi v ~1 min, nato naredi hard refresh (Cmd+Shift+R).</small>`;
       }
       if (data.failed && data.failed.length) {
         html += `<br><br><small>Opozorilo: ${data.failed.length} fotk ni uspelo obdelati.</small>`;

@@ -73,25 +73,19 @@ IMG_EXTS = {".jpg", ".jpeg", ".JPG", ".JPEG", ".png", ".PNG"}
 # SVG IKONE (za nav + mobile menu)
 # ═══════════════════════════════════════════════════════════════════
 
-SVG_IG = '<svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4 1 .5.4.8.8 1 1.4.2.4.4 1 .4 2.2.1 1.2.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-1 1.4-.4.5-.8.8-1.4 1-.4.2-1 .4-2.2.4-1.2.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-1-.5-.4-.8-.8-1-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 1-1.4.4-.5.8-.8 1.4-1 .4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 3.1c2.7 0 4.9 2.2 4.9 4.9s-2.2 4.9-4.9 4.9-4.9-2.2-4.9-4.9 2.2-4.9 4.9-4.9zm0 8.1c1.7 0 3.2-1.4 3.2-3.2s-1.4-3.2-3.2-3.2-3.2 1.4-3.2 3.2 1.4 3.2 3.2 3.2zm6.2-8.3c0 .6-.5 1.1-1.1 1.1s-1.1-.5-1.1-1.1.5-1.1 1.1-1.1 1.1.5 1.1 1.1z"/></svg>'
+SVG_IG = '<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zM7.6 3.8h8.8a3.8 3.8 0 0 1 3.8 3.8v8.8a3.8 3.8 0 0 1-3.8 3.8H7.6a3.8 3.8 0 0 1-3.8-3.8V7.6a3.8 3.8 0 0 1 3.8-3.8zM12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10zM12 8.7a3.3 3.3 0 1 0 0 6.6a3.3 3.3 0 1 0 0-6.6zM17.3 5.5a1.2 1.2 0 1 0 0 2.4a1.2 1.2 0 1 0 0-2.4z"/></svg>'
 SVG_FB = '<svg viewBox="0 0 24 24"><path d="M22 12c0-5.5-4.5-10-10-10S2 6.5 2 12c0 5 3.7 9.1 8.4 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7C18.3 21.1 22 17 22 12z"/></svg>'
 SVG_YT = '<svg viewBox="0 0 24 24"><path d="M21.6 7.2c-.2-.9-.9-1.6-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4c-.9.2-1.6.9-1.8 1.8C2 8.8 2 12 2 12s0 3.2.4 4.8c.2.9.9 1.6 1.8 1.8 1.6.4 7.8.4 7.8.4s6.2 0 7.8-.4c.9-.2 1.6-.9 1.8-1.8.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3-5.2 3z"/></svg>'
 SVG_TT = '<svg viewBox="0 0 24 24"><path d="M19.6 6.3c-1.4-.9-2.3-2.4-2.5-4.1V2h-3.2v12.7c0 1.5-1.2 2.7-2.7 2.7-1.5 0-2.7-1.2-2.7-2.7s1.2-2.7 2.7-2.7c.3 0 .5 0 .8.1V8.7c-.3 0-.5-.1-.8-.1-3.3 0-5.9 2.6-5.9 5.9s2.6 5.9 5.9 5.9 5.9-2.6 5.9-5.9V8.1c1.3.9 2.8 1.5 4.4 1.5V6.4c-.6 0-1.3 0-1.9-.1z"/></svg>'
 
 def make_nav_socials():
     return "\n".join([
-        f'    <li><a href="#" target="_blank" rel="noopener" aria-label="Instagram">{SVG_IG}</a></li>',
-        f'    <li><a href="#" target="_blank" rel="noopener" aria-label="Facebook">{SVG_FB}</a></li>',
-        f'    <li><a href="#" target="_blank" rel="noopener" aria-label="YouTube">{SVG_YT}</a></li>',
-        f'    <li><a href="#" target="_blank" rel="noopener" aria-label="TikTok">{SVG_TT}</a></li>',
+        f'    <li><a href="https://www.instagram.com/janursic/" target="_blank" rel="noopener" aria-label="Instagram">{SVG_IG}</a></li>',
     ])
 
 def make_mobile_socials():
     return "\n".join([
-        f'    <a href="#" target="_blank" rel="noopener" aria-label="Instagram">{SVG_IG}</a>',
-        f'    <a href="#" target="_blank" rel="noopener" aria-label="Facebook">{SVG_FB}</a>',
-        f'    <a href="#" target="_blank" rel="noopener" aria-label="YouTube">{SVG_YT}</a>',
-        f'    <a href="#" target="_blank" rel="noopener" aria-label="TikTok">{SVG_TT}</a>',
+        f'    <a href="https://www.instagram.com/janursic/" target="_blank" rel="noopener" aria-label="Instagram">{SVG_IG}</a>',
     ])
 
 # ═══════════════════════════════════════════════════════════════════
@@ -151,7 +145,6 @@ $mobile_socials
   <div class="container">
 
     <header class="page-header">
-      <p class="breadcrumb"><a href="../../">Domov</a><span class="sep">/</span><a href="../">$cat_display</a><span class="sep">/</span>$title</p>
       <h1 class="page-title">$title</h1>
     </header>
 
@@ -159,7 +152,6 @@ $mobile_socials
       <ul class="project-hero-meta">
         <li><span class="label">Datum</span><span class="value">$date</span></li>
         <li><span class="label">Lokacija</span><span class="value">Slovenija</span></li>
-        <li><span class="label">Finalnih kadrov</span><span class="value">$count</span></li>
       </ul>
       <p class="description">Fotografska zgodba projekta "$title". Meta podatke lahko urediš direktno v tem HTML-ju.</p>
     </section>
@@ -316,11 +308,7 @@ $mobile_socials
 <main class="page">
   <div class="container">
 
-    <header class="page-header">
-      <p class="breadcrumb"><a href="../">Domov</a><span class="sep">/</span>$cat_display</p>
-      <h1 class="page-title">$cat_display</h1>
-      <p class="page-subtitle">$cat_subtitle</p>
-    </header>
+    <h1 class="sr-only">$cat_display</h1>
 
     <section class="projects" aria-label="Projekti — $cat_display_lower">
 
@@ -456,6 +444,19 @@ def extract_title_from_html(html_path: Path) -> str | None:
         pass
     return None
 
+def extract_date_from_html(html_path: Path) -> str | None:
+    """Prebere vrednost 'Datum' iz meta podatkov projektnega HTML-ja."""
+    if not html_path.is_file():
+        return None
+    try:
+        content = html_path.read_text(encoding="utf-8")
+        m = re.search(r'<span class="label">Datum</span><span class="value">([^<]*)</span>', content)
+        if m:
+            return m.group(1).strip()
+    except Exception:
+        pass
+    return None
+
 def build_gallery_html(count: int, title: str) -> str:
     lines = []
     for i in range(1, count + 1):
@@ -574,7 +575,7 @@ def regenerate_category(cat_upper: str, cat_slug: str, cat_display: str, cat_sub
         </div>
         <div class="project-info">
           <h2 class="project-title">{title}</h2>
-          <p class="project-meta">{count} kadrov</p>
+          <p class="project-meta">{extract_date_from_html(DST / cat_slug / slug / "index.html") or ""}</p>
         </div>
       </a>'''
         cards.append(card)
