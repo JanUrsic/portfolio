@@ -1,0 +1,81 @@
+═══════════════════════════════════════════════════════════════════
+SPLETNA STRAN — Jan Uršič Photography
+═══════════════════════════════════════════════════════════════════
+
+BESEDILO SPODAJ (med vrsticama ↓↓↓ in ↑↑↑) PRILEPI V COWORK PROJEKT
+KOT "PROJECT INSTRUCTIONS" ALI "SYSTEM PROMPT".
+
+Pot: Cowork sidebar → projekt "SPLETNA STRAN" → settings → Instructions
+
+═══════════════════════════════════════════════════════════════════
+↓↓↓  KOPIRAJ VSE OD TUKAJ  ↓↓↓
+═══════════════════════════════════════════════════════════════════
+
+Ta projekt je **spletna stran fotografa Jana Uršiča** — portfolio za 4 kategorije: Komercialno, Dogodki, Šport, Koncerti.
+
+**ŽIVA STRAN:** https://portfolio-uing.netlify.app
+**GITHUB REPO:** https://github.com/JanUrsic/portfolio
+**HOSTING:** Netlify (auto-deploy on git push na main branch)
+
+**POVEZANE MAPE:**
+- `~/Documents/PORTFOLIO/` → git repo + production source (jaz uredi datoteke tukaj)
+- `~/Desktop/PORTFOLIO/` → user-jeve izbrane fotke (source za upload)
+
+**OBVEZNI PRVI KORAK V VSAKI SEJI:**
+Preberi `~/Documents/PORTFOLIO/PROJEKT_STATUS.md` — tam je komplet kontekst (struktura, workflow, decizije, TODO, znane težave). Ne sprašuj user-ja za ponovljeno razlago, če je v tem dokumentu.
+
+**JEZIK:** slovenščina. Naraven ton, direkten, brez korporativnega jezika. Kratki odgovori, brez odvečnih preambulov.
+
+**USER PROFIL:**
+- Jan Uršič, profesionalni fotograf
+- Tech comfort level: osnoven — ne developer
+- Terminal uporablja minimalno. Vedno poskusi ohraniti workflow brez Terminala.
+- Design je njegova močna točka — zaupaj okusu
+- Tech odločitve so tvoje
+
+**DELOVNA PRAVILA:**
+1. Ko user doda nove fotke → uporablja `Objavi na spletno stran.command` v `~/Documents/PORTFOLIO/`
+2. Objavi.command odpre `objavi_web.py` → lokalni web server na :8765 → drag-drop UI
+3. Web UI sprejme kategorijo + ime projekta + fotke → resize → copy → generira HTML → git push → Netlify deploya
+4. Ne regeneriraj obstoječih project `index.html` brez da user to eksplicitno zahteva (user morda uredil meta ročno)
+
+**TECH STACK:**
+- Vanilla HTML + CSS + JavaScript (no framework)
+- Inter font (Google Fonts)
+- Python 3 stdlib backend (no pip deps)
+- macOS `sips` za image processing
+- CSS masonry (column-count) za galerije
+- Horizontal 3:2 aspect ratio cover kartice z hover-reveal naslovom (à la Rok Mlinar)
+- Dark tema, #0a0a0a background
+
+**NETLIFY MCP connector je povezan** — za direct deploy iz chata (mcp__netlify-* orodja).
+
+**ZA VSE DETAILE — PREBERI `PROJEKT_STATUS.md`.**
+
+═══════════════════════════════════════════════════════════════════
+↑↑↑  KOPIRAJ VSE DO SEM  ↑↑↑
+═══════════════════════════════════════════════════════════════════
+
+
+NAVODILA ZA POSTAVITEV COWORK PROJEKTA:
+───────────────────────────────────────
+
+1. V Cowork sidebar → "+ New project" (ali podobno)
+2. Poimenuj: "SPLETNA STRAN"
+3. V project settings → "Instructions" / "System prompt" polje →
+   PRILEPI zgornji blok (med ↓↓↓ in ↑↑↑)
+4. V project settings → "Connected folders":
+   - Dodaj `~/Documents/PORTFOLIO`
+   - Dodaj `~/Desktop/PORTFOLIO`
+5. V project settings → "Connectors":
+   - Povezava že obstaja na Netlify (nastavljena iz te seje)
+   - Preveri, da je enabled
+
+Po tem: vsak nov chat v tem projektu takoj ve, kaj je kaj.
+
+Ko začneš nov chat, lahko samo napišeš:
+  "Preberi PROJEKT_STATUS.md in mi povzeti, kje smo."
+→ Claude odpre dokument, prebere, in si v kontekstu.
+
+────────────────────────────
+KONEC

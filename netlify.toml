@@ -1,0 +1,63 @@
+# Netlify konfiguracija — Jan Uršič Photography
+# Dokumentacija: https://docs.netlify.com/configure-builds/file-based-configuration/
+
+[build]
+  publish = "."
+  # Ni build commanda — static HTML
+
+# ───────────────────────────────────────────
+# CACHE HEADERS — hitrejše nalaganje slik
+# ───────────────────────────────────────────
+
+# Fotke: cache za 1 leto (nikoli se ne spreminjajo, ker jih vedno pišemo z novim imenom)
+[[headers]]
+  for = "/*.jpg"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*.jpeg"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*.png"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*.webp"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# CSS: cache za 1 dan (lahko se posodobi)
+[[headers]]
+  for = "/*.css"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, must-revalidate"
+
+# HTML: vedno sveže, nič cache-a
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# ───────────────────────────────────────────
+# PRETTY URLs — /koncerti dela kot /koncerti/
+# ───────────────────────────────────────────
+
+[[redirects]]
+  from = "/*/"
+  to = "/:splat/index.html"
+  status = 200
+
+# ───────────────────────────────────────────
+# SECURITY HEADERS
+# ───────────────────────────────────────────
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"

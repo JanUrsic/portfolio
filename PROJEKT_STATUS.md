@@ -1,0 +1,310 @@
+# SPLETNA STRAN — Jan Uršič Photography
+
+**Namen tega dokumenta:** komplet handoff za vsako prihodnjo Claude sejo. Preberi tega preden karkoli delaš.
+
+**Ustvarjeno:** december 2026
+**Zadnja posodobitev:** 6. december 2026
+
+---
+
+## 🌐 LIVE STRAN
+
+- **URL:** https://portfolio-uing.netlify.app
+- **GitHub repo:** https://github.com/JanUrsic/portfolio
+- **Hosting:** Netlify (povezan z GitHubom — auto-deploy on push na `main`)
+- **Prejšnji URL (deprecated):** https://janursic.github.io/portfolio
+
+---
+
+## 👤 UPORABNIK
+
+- **Ime:** Jan Uršič
+- **Poklic:** profesionalni fotograf (šport, komercialno, dogodki, koncerti)
+- **Email:** janursic.pkk@gmail.com
+- **GitHub:** JanUrsic
+- **OS:** macOS (Darwin 27.0.0, zsh)
+- **Tech comfort level:** osnoven — ni developer, raje vizualno ko tehnično. Terminal uporablja minimalno. Poskusi ohraniti workflow brez Terminala kjer je možno.
+
+---
+
+## 📁 STRUKTURA MAP
+
+```
+~/Documents/PORTFOLIO/                 ← GIT REPO + SPLETNI VIR
+├── index.html                          ← home (hero horizontalni carousel, 4 kategorije)
+├── style.css                           ← vsi CSS
+├── netlify.toml                        ← Netlify config (cache headers, security)
+├── sinhronizacija.py                   ← CLI skripta (stara, še deluje)
+├── objavi_web.py                       ← WEB UI skripta (nova, aktivna) — lokalni server na :8765
+├── Objavi na spletno stran.command     ← dvojni-klik launcher za objavi_web.py
+├── commit_and_push.sh                  ← stari git push helper (še deluje)
+├── PROJEKT_STATUS.md                   ← TA DOKUMENT
+├── README.md
+├── images/
+│   └── hero/
+│       ├── komercialno.jpg             ← 4 hero fotke za domov
+│       ├── dogodki.jpg
+│       ├── sport.jpg
+│       └── koncerti.jpg
+├── komercialno/
+│   ├── index.html                      ← grid kart projektov (regenerira skripta)
+│   └── lelosi-chicline/
+│       ├── index.html                  ← projekt page z galerijo + lightbox
+│       └── photos/
+│           ├── 01.jpg … 25.jpg         ← galerija
+│           └── cover.jpg               ← cover (kopija 01.jpg)
+├── dogodki/
+│   ├── index.html
+│   ├── naj-sportnik-obcine-kamnik-2025/
+│   ├── animabit-zakljucni-nastop/
+│   ├── ir-image-dogodek-za-poslovne-partnerje/
+│   ├── kul-petek-2025/
+│   ├── narodne-nose-2025/
+│   └── pohod-ob-reki-2025/
+├── sport/
+│   └── index.html                      ← PRAZEN (še ni projektov)
+└── koncerti/
+    ├── index.html
+    ├── fehtarji-turneja-zanga-dej-celje/   ← če je bilo objavljeno
+    └── uros-tjasa-snemalna-turneja-*/      ← Domžale, Krško, Maribor, Velenje
+
+~/Desktop/PORTFOLIO/                   ← VIR SLIK (user nalaga sem iz Lightroom-a / SSD-ja)
+├── KOMERCIALNO/
+│   ├── HERO/                           ← 1 hero slika
+│   └── LELOSI:CHICLINE/                ← 25 fotk
+├── DOGODKI/
+│   ├── HERO/
+│   ├── NAJ ŠPORTNIK OBČINE KAMNIK 2025/
+│   ├── ANIMABIT ZAKLJUČNI NASTOP/
+│   ├── IR IMAGE-DOGODEK ZA POSLOVNE PARTNERJE/
+│   ├── KUL PETEK 2025/
+│   ├── NARODNE NOŠE 2025/
+│   └── POHOD OB REKI 2025/
+├── KONCERTI/
+│   ├── HERO/
+│   ├── FEHTARJI - TURNEJA ZAN'GA DEJ CELJE/
+│   ├── UROŠ & TJAŠA SNEMALNA TURNEJA-DOMŽALE/
+│   ├── UROŠ & TJAŠA SNEMALNA TURNEJA-KRŠKO/
+│   ├── UROŠ & TJAŠA SNEMALNA TURNEJA-MARIBOR/
+│   └── UROŠ & TJAŠA SNEMALNA TURNEJA-VELENJE/
+└── ŠPORT/
+    └── HERO/                           ← samo hero, še ni projektov
+```
+
+---
+
+## 🔄 WORKFLOW — kako objavi nov projekt
+
+**Standardni postopek (user dela):**
+
+1. Lightroom export fotk → `~/Desktop/PORTFOLIO/{KATEGORIJA}/{Ime projekta}/`
+   (Ali drag-drop iz SSD-ja v web UI, glej spodaj)
+
+2. Dvojni klik na **`Objavi na spletno stran.command`** v `~/Documents/PORTFOLIO/`
+
+3. Terminal se odpre → server zažene → brskalnik odpre `http://localhost:8765/`
+
+4. V web UI:
+   - Izberi kategorijo (Komercialno / Dogodki / Šport / Koncerti)
+   - Vpiši ime projekta
+   - Opcijsko: Datum, Lokacija, kratek Opis
+   - Drag-drop fotke v dropzone (iz Finderja, SSD-ja, Downloads, kjer koli)
+   - Prva fotka = cover (označena z "01 · cover")
+   - Lahko odstrani posamezne fotke z × gumbom
+   - Klik **"Objavi na splet"**
+
+5. Backend:
+   - sips resize vsake fotke > 800KB na 2000px wide, quality 82
+   - Kopira v `~/Documents/PORTFOLIO/{slug}/photos/01.jpg … NN.jpg`
+   - Cover.jpg = kopija 01.jpg
+   - Generira project `index.html` iz template-a
+   - Regenerira kategorijski `index.html` (preskenira vse projekte v mapi)
+   - `git add -A && git commit && git push origin main`
+
+6. Netlify auto-detektira push → deploy v 20-30 sek
+
+7. Hard refresh brskalnik → stran je live
+
+**Zapiranje:** Ctrl+C v Terminal okno ali Cmd+Q.
+
+---
+
+## 🛠️ TECH STACK
+
+- **Frontend:** vanilla HTML + CSS + JavaScript (no framework)
+- **Fonti:** Inter (Google Fonts)
+- **Hero carousel:** horizontalni scroll-snap, wheel-to-horizontal, keyboard arrows
+- **Project gallery:** CSS masonry (column-count), lightbox z ← → ESC navigacijo
+- **Backend (local only):** Python 3 stdlib (http.server, socketserver) — no pip deps
+- **Image processing:** macOS native `sips` (no ImageMagick dependency)
+- **Hosting:** Netlify (povezan z GitHub repo-m)
+- **DNS:** Netlify (default subdomain, custom domain še ni registrirana)
+
+---
+
+## 🎨 DESIGN SISTEM
+
+- **Barve:**
+  - Background: `#0a0a0a` (temno)
+  - Secondary bg: `#111`
+  - Text primary: `#fff`
+  - Text muted: `rgba(255,255,255,0.6)`
+  - Border subtle: `rgba(255,255,255,0.08-0.18)`
+  - Success: `#4ade80`
+- **Fonti:**
+  - Inter 300, 400, 500, 600, 700
+  - All-caps + letter-spacing za nav labels
+  - -0.02em letter-spacing za velike naslove
+- **Komponente:**
+  - **Kartice na kategorijskih straneh:** 3:2 aspect ratio, gap 0 (dotikajo se), hover-reveal naslov (bottom-left overlay)
+  - **Galerija v projektu:** CSS columns masonry (naravna aspect ratija fotk)
+  - **Nav:** fixed top, logo-left + category-pills-center + socials-right, hamburger na mobile
+  - **Hero (domov):** 4 full-viewport paneli, horizontalno slidanje
+
+---
+
+## ⚙️ ENKRATNE NASTAVITVE (že narejene)
+
+- ✅ GitHub repo setup + auth via macOS Keychain (Personal Access Token)
+- ✅ Xcode Command Line Tools nameščeni (`git`, `make`, itd.)
+- ✅ Netlify povezan z GitHub repo — auto-deploy on push
+- ✅ Netlify MCP connector povezan v Cowork (za direct deploy iz Cowork chatov)
+- ✅ Objavi.command je `chmod +x` (izvršljiv)
+- ✅ Site je **Public** na Netlify (ne več "private team")
+
+---
+
+## 📊 STATUS PO KATEGORIJAH (6. dec 2026)
+
+| Kategorija | Status | Stvari |
+|------------|--------|--------|
+| **Domov** | ✅ Live | 4 hero fotke, horizontalni carousel |
+| **Komercialno** | 🟡 Delno | 1 pravi projekt (Lelosi:Chicline, 25 fotk) + 0 placeholderjev. Potrebuje več projektov. |
+| **Dogodki** | ✅ Full | 6 projektov: Naj športnik Kamnik (17), Animabit (12), IR Image (26), KUL petek (22), Narodne noše (33), Pohod ob reki (37). Vsi live. |
+| **Šport** | 🔴 Prazen | Samo hero slika. Brez projektov. |
+| **Koncerti** | 🟡 V izdelavi | 5 projektnih map v Desktop/PORTFOLIO/KONCERTI/ čaka na objavo preko web UI: Fehtarji (19), UROŠ & TJAŠA ×4 lokacije (~55-67 fotk vsak). ~2GB fotk za procesirati. |
+
+---
+
+## 🔗 SOCIAL LINKI
+
+**Trenutno vsi placeholder `#`** — nujno zamenjati pred javno promocijo strani!
+
+Mesta kjer so social linki v HTML-jih:
+- `index.html` (domov) — nav-socials + mobile-menu-socials
+- `style.css` ni relevanten (socials so inline SVG)
+- Vsak `koncerti/*/index.html`, `dogodki/*/index.html`, itd. — vsak projekt page ima svoje socials v nav (so hardcoded v template-ih)
+
+Za **globalno spremembo** vseh socials hkrati: uredi template v `objavi_web.py` (`nav_socials()` + `mobile_socials()` funkciji → zamenjaj `href="#"` z dejanskimi URL-ji), nato ob naslednji objavi projekta se bo cela kategorija regenerirala. Starejši project index.html pa ohranijo stare `#` dokler ne regeneriraš ročno.
+
+**Boljša alternativa (TODO):** naredi `config.json` z social URL-ji ki jih template bere → ena sprememba povsod.
+
+---
+
+## 🚨 ZNANE TEŽAVE / QUIRKS
+
+1. **macOS Spotlight indexing na SSD** — ko user doda nove fotke v Desktop/PORTFOLIO mapo, Spotlight jih indexira in za ~30 sek blokira file reads. Če skripta pade z "Resource deadlock avoided", počakaj minuto in retry.
+
+2. **iCloud Desktop sync** — če ima user Desktop v iCloudu, novi fajli mogoče niso takoj lokalno. Preveri `stat file.jpg` — če `Blocks: 0`, je cloud stub.
+
+3. **Žzvezdice v imenih map** — Slovene naslov folder-jev (š, č, ž) → slugify funkcija jih transliterira. "NARODNE NOŠE 2025" → slug "narodne-nose-2025". Preveri slug pred pushom, da se ujema z linki v index.html.
+
+4. **Leading whitespace v imenu mape** — enkrat se je zgodilo, da je mapa imela presledek na začetku (" UROŠ & TJAŠA..."). Slugify to pobriše, ampak naslov projekta prikaže leading space. Skripta zdaj `.strip()` pred uporabo.
+
+5. **Big files + sips crash** — originalne Canon R6 fotke (10-15MB) včasih sips ne zmore v enem try-u. Script ima retry 3-krat z backoff.
+
+6. **GitHub Pages deprecated** — stari URL (janursic.github.io/portfolio) morda še kaže staro verzijo. **Disable GitHub Pages** v Settings → Pages → Source: None, da ne confuzira.
+
+---
+
+## 📅 2027 SPRINT PLAN (december 2026 do januar 2027)
+
+### Preostalo v decembru:
+- [ ] **Objavi Koncerti projekte** (5 map × ~55 fotk = ~2GB processing)
+- [ ] **Zamenjaj social placeholder linke** z dejanskimi profili
+- [ ] **Dodaj manjkajoče Komercialne projekte** (vsaj 2-3 dodatne, da zapolniš grid)
+- [ ] **Dodaj vsaj 2-3 Šport projekte** — kategorija je trenutno čisto prazna
+- [ ] **Preveri/popravi meta** na 2-3 najpomembnejših projektih (specifični datumi, lokacije, opisi)
+
+### Januar 2027:
+- [ ] **Custom domena** — kupi `janursic.si` ali podobno (~15€/leto pri ARNES/doma.si), nastavi v Netlify
+- [ ] **Launch email / socials post** strankam in sledilcem
+- [ ] **About stran** — zdaj ni je, samo 4 kategorije + home
+- [ ] **Favicon** — mala ikona za browser tab
+- [ ] **Open Graph meta** — kako stran izgleda ko se share-a na Facebook/Instagram
+- [ ] **Preveri mobile UX** — testiraj na dejanskem telefonu, ne samo browser emulatorju
+
+### Nice-to-have za kasneje:
+- [ ] **WebP format konverzija** — dodatnih -30% size vseh fotk
+- [ ] **Preview linki** za nove deploy-e (Netlify to podpira iz branch-ov)
+- [ ] **config.json za global settings** (social URLs, kontakt email, copyright year)
+- [ ] **fswatch daemon** za truly auto-push (zdaj je Objavi.command manual trigger)
+
+---
+
+## 🔌 NETLIFY MCP (že povezan)
+
+Netlify MCP connector je povezan v Cowork. Orodja:
+- `netlify-project-services-reader` → get-project, get-projects, get-forms
+- `netlify-project-services-updater` → update project settings
+- `netlify-deploy-services-reader` → get-deploy info
+- `netlify-deploy-services-updater` → **deploy-site** (trigger new deploy)
+- `netlify-team-services-reader`
+- `netlify-user-services-reader`
+- `netlify-observability-services-reader`
+- `netlify-extension-services-*`
+
+**Kaj to omogoča:** direct deploy triggers iz Cowork chata brez GitHub push koraka. Še ni v celoti testirano — če potrebno, testirati v naslednji seji.
+
+---
+
+## 💾 POMEMBNE DATOTEKE ZA RAZUMEVANJE
+
+Če hočeš razumeti, kako vse skupaj deluje, preberi po tem vrstnem redu:
+
+1. **`PROJEKT_STATUS.md`** (ta dokument) — big picture
+2. **`objavi_web.py`** — aktivna skripta, generira HTML in pusha
+3. **`style.css`** — ves dizajn
+4. **`index.html`** — home page struktura
+5. **`dogodki/naj-sportnik-obcine-kamnik-2025/index.html`** — primer končnega project page-a
+6. **`dogodki/index.html`** — primer kategorijskega page-a
+7. **`netlify.toml`** — deploy config
+
+---
+
+## 🧠 KLJUČNE ODLOČITVE (zakaj je stvari tako kot je)
+
+- **Masonry galerija (ne fixed aspect ratio):** user želi da se fotke prikažejo v naravnem razmerju (portret stay portret, landscape stay landscape). CSS columns `column-count: 3` + `break-inside: avoid`.
+
+- **Horizontal 3:2 cover kartice + gap: 0:** inspirirano z Rok Mlinar portfoliom (https://rokmlinar.com/commercial). User je to eksplicitno izbral.
+
+- **Hover-reveal naslov na kartici:** naslov je skrit v mirovanju, pojavi se on hover (bottom-left overlay + brightness dim na sliki). Na mobile vedno viden pod sliko (ker touch nima hover).
+
+- **Horizontalni hero carousel na domov:** namesto vertikalnega scroll-a. User rekel "bi se lahko scrolalo v stran in ne navzdol". Wheel-to-horizontal mapping za desktop, touch swipe za mobile.
+
+- **Local web UI namesto CLI:** user ne želi Terminal workflow. Dvojni klik na .command → brskalnik → drag-drop UI. Pythonov http.server + vanilla JS, no framework.
+
+- **sips (ne ImageMagick):** macOS native, nič installa. Hitro dovolj za batch resize.
+
+- **Netlify (ne GitHub Pages):** hitrejši deploy (20-30 sek vs 1-2 min), bolj primeren za foto portfolio, boljše cache headers.
+
+- **No Jekyll/Hugo/Astro:** static HTML je dovolj enostavno in bere se takoj. Build step samo doda friction.
+
+---
+
+## 🔖 OPOMBE ZA PRIHODNJO SEJO
+
+Ko bo user prišel nazaj v nov chat:
+
+1. **Najprej preberi ta PROJEKT_STATUS.md** — razumeš kontekst v 2 min.
+2. **Ne zahtevaj od user-ja, da razlaga nazaj** cel workflow — poglej fajle sam.
+3. **Workflow za user-ja = minimal friction** — on noče Terminal, noče manual drag-drop v GitHub UI. Objavi.command + web UI je center.
+4. **Dizajn je user-jeva močna točka** — on ima okus, zaupaj njegovim odločitvam. Tech odločitve so tvoje.
+5. **Jezik:** slovenščina, naraven ton (ne korporaten), kratko in konkretno.
+6. **Fotografije so ogromne** — 10-15MB Canon R6 exports so norma. Vedno resize na 2000px / quality 82.
+7. **Netlify URL:** `portfolio-uing.netlify.app` — če user kdaj spremeni site name, posodobi `PORTFOLIO_LIVE_URL` v `objavi_web.py`.
+8. **GitHub repo:** JanUrsic/portfolio, `main` branch.
+
+---
+
+**Konec dokumenta.** Vprašanja? Pogleda kodo. Če ne razumeš, preberi ta dokument znova. Vse je tu.
