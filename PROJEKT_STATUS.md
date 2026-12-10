@@ -9,7 +9,8 @@
 
 ## 🌐 LIVE STRAN
 
-- **URL:** https://portfolio-uing.netlify.app
+- **URL:** https://janursic.com (glavna domena; www.janursic.com preusmeri nanjo)
+- **Netlify naslov:** https://portfolio-uing.netlify.app (še vedno deluje, preusmeri na janursic.com)
 - **GitHub repo:** https://github.com/JanUrsic/portfolio
 - **Hosting:** Netlify (povezan z GitHubom — auto-deploy on push na `main`)
 - **Prejšnji URL (deprecated):** https://janursic.github.io/portfolio
@@ -140,7 +141,9 @@
 - **Backend (local only):** Python 3 stdlib (http.server, socketserver) — no pip deps
 - **Image processing:** macOS native `sips` (no ImageMagick dependency)
 - **Hosting:** Netlify (povezan z GitHub repo-m)
-- **DNS:** Netlify (default subdomain, custom domain še ni registrirana)
+- **Domena:** janursic.com, registrirana pri Hostingerju (hPanel), velja do 2027-05-12, auto-renew vklopljen
+- **DNS (od 2026-12-10):** ostaja pri Hostingerju (nameserverja artemis/hermes.dns-parking.com). Zapisa: `A @ → 75.2.60.5` (Netlify load balancer) in `CNAME www → portfolio-uing.netlify.app`. V Netlifyju je janursic.com primary domain, www je alias. HTTPS: Let's Encrypt certifikat, ki ga Netlify ureja sam.
+- **Opomba:** hPanel v Claudovem vgrajenem brskalniku ne gre čez Cloudflare preverjanje; za Hostinger uporabi Chrome.
 
 ---
 
@@ -235,7 +238,7 @@ Za **globalno spremembo** vseh socials hkrati: uredi template v `objavi_web.py` 
 - [ ] **Preveri/popravi meta** na 2-3 najpomembnejših projektih (specifični datumi, lokacije, opisi)
 
 ### Januar 2027:
-- [ ] **Custom domena** — kupi `janursic.si` ali podobno (~15€/leto pri ARNES/doma.si), nastavi v Netlify
+- [x] **Custom domena** — janursic.com povezana z Netlify 2026-12-10
 - [ ] **Launch email / socials post** strankam in sledilcem
 - [ ] **About stran** — zdaj ni je, samo 4 kategorije + home
 - [ ] **Favicon** — mala ikona za browser tab
