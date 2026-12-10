@@ -456,14 +456,119 @@ def render_project_page(cat_slug: str, slug: str, title: str, photo_count: int,
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(PROJECT_TEMPLATE.substitute(data), encoding="utf-8")
 
+# ═══════════════════════════════════════════════════════════════════
+# DATUM PROJEKTA (za kronološki vrstni red kartic)
+# ═══════════════════════════════════════════════════════════════════
+# Vsaka kartica na kategorijski strani nosi data-date="LLLL-MM-DD" (datum
+# dogodka). Kartice so razvrščene od najnovejše do najstarejše. Datum se
+# prebere iz EXIF-a fotk (DateTimeOriginal), sicer iz polja "Datum".
+
+MESECI = ["JANUAR", "FEBRUAR", "MAREC", "APRIL", "MAJ", "JUNIJ", "JULIJ",
+          "AVGUST", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DECEMBER"]
+
+def exif_date(data: bytes):
+    """DateTimeOriginal iz JPEG EXIF-a kot 'LLLL-MM-DD' (ali None). Samo stdlib."""
+    import struct
+    try:
+        if data[:2] != b"\xff\xd8":
+            return None
+        i = 2
+        while i + 4 <= len(data):
+            if data[i] != 0xFF:
+                return None
+            marker = data[i + 1]
+            seg_len = struct.unpack(">H", data[i + 2:i + 4])[0]
+            if marker == 0xE1 and data[i + 4:i + 10] == b"Exif\x00\x00":
+                t = data[i + 10:i + 2 + seg_len]
+                end = "<" if t[:2] == b"II" else ">"
+                def ifd(off):
+                    n = struct.unpack(end + "H", t[off:off + 2])[0]
+                    out = {}
+                    for k in range(n):
+                        e = off + 2 + k * 12
+                        tag, typ, cnt = struct.unpack(end + "HHI", t[e:e + 8])
+                        out[tag] = (typ, cnt, t[e + 8:e + 12])
+                    return out
+                def ascii_val(entry):
+                    typ, cnt, raw = entry
+                    off = struct.unpack(end + "I", raw)[0]
+                    return t[off:off + cnt].split(b"\x00")[0].decode("ascii", "ignore")
+                ifd0 = ifd(struct.unpack(end + "I", t[4:8])[0])
+                val = None
+                if 0x8769 in ifd0:
+                    sub = ifd(struct.unpack(end + "I", ifd0[0x8769][2])[0])
+                    if 0x9003 in sub:
+                        val = ascii_val(sub[0x9003])
+                m = re.match(r"(\d{4}):(\d{2}):(\d{2})", val or "")
+                if m and m.group(1) != "0000":
+                    return f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
+                return None
+            if marker == 0xDA:
+                return None
+            i += 2 + seg_len
+    except Exception:
+        return None
+    return None
+
+def most_common_date(dates):
+    dates = [d for d in dates if d]
+    if not dates:
+        return None
+    return max(set(dates), key=lambda d: (dates.count(d), d))
+
+def date_from_text(text: str):
+    """'Marec 2025' / 'DECEMBER 2025' / '2025' → 'LLLL-MM-DD' (ali None)."""
+    t = unicodedata.normalize("NFC", (text or "")).upper()
+    y = re.search(r"(19|20)\d{2}", t)
+    if not y:
+        return None
+    month = 1
+    for idx, name in enumerate(MESECI, start=1):
+        if re.search(r"\b" + name + r"\b", t):
+            month = idx
+    return f"{y.group(0)}-{month:02d}-01"
+
+def date_display(iso: str) -> str:
+    """'2025-06-09' → 'JUNIJ 2025' (oblika, ki jo Jan uporablja na karticah)."""
+    y, m, _ = iso.split("-")
+    return f"{MESECI[int(m) - 1]} {y}"
+
+def project_sort_date(project_dir: Path):
+    """Datum projekta iz EXIF-a fotk v photos/ (do 15 fotk)."""
+    photos_dir = project_dir / "photos"
+    if not photos_dir.is_dir():
+        return None
+    files = sorted(f for f in photos_dir.iterdir()
+                   if PHOTO_RE.match(f.name))[:15]
+    dates = []
+    for f in files:
+        try:
+            with open(f, "rb") as fh:
+                dates.append(exif_date(fh.read(256 * 1024)))
+        except Exception:
+            pass
+    return most_common_date(dates)
+
+CARD_RE = re.compile(r'      <a href="([^"/]+)/" class="project-card[^"]*"[^>]*>.*?</a>', re.S)
+
+def card_date(cat_slug: str, card_html: str, slug: str) -> str:
+    m = re.search(r'data-date="([\d-]+)"', card_html)
+    if m:
+        return m.group(1)
+    proj = DST / cat_slug / slug
+    return (project_sort_date(proj)
+            or date_from_text(extract_date_from_html(proj / "index.html") or "")
+            or "0000-00-00")
+
 def cover_version() -> str:
     """Oznaka različice naslovnice (?v=...). Fotke so na Netlifyju v cache-u
     za 1 leto, zato brez nove oznake obiskovalci še dolgo vidijo staro naslovnico."""
     return datetime.now().strftime("%Y%m%d%H%M%S")
 
-def build_card_html(slug: str, title: str, date: str) -> str:
+def build_card_html(slug: str, title: str, date: str, sort_date: str = "") -> str:
     safe_title = html.escape(title)
-    return f'''      <a href="{slug}/" class="project-card reveal">
+    date_attr = f' data-date="{sort_date}"' if sort_date else ""
+    return f'''      <a href="{slug}/" class="project-card reveal"{date_attr}>
         <div class="project-cover">
           <img src="{slug}/photos/cover.jpg?v={cover_version()}" alt="{safe_title}" loading="lazy">
         </div>
@@ -473,35 +578,50 @@ def build_card_html(slug: str, title: str, date: str) -> str:
         </div>
       </a>'''
 
-def add_card_to_category(cat_slug: str, slug: str):
+def add_card_to_category(cat_slug: str, slug: str, sort_date: str = ""):
     """Doda (ali posodobi) kartico enega projekta v obstoječo kategorijsko stran.
 
     Obstoječe strani NE generira na novo: kategorijske strani so ročno urejene
-    (skriti podvojeni projekti, vrstni red), zato se dotaknemo samo te kartice.
-    Nov projekt gre na vrh. Če strani še ni, jo zgradi iz nič."""
+    (skriti podvojeni projekti), zato se dotaknemo samo te kartice.
+    Kartica gre na kronološko pravo mesto (najnovejši na vrhu), po data-date.
+    Če strani še ni, jo zgradi iz nič."""
     page = DST / cat_slug / "index.html"
-    proj_html = DST / cat_slug / slug / "index.html"
+    proj_dir = DST / cat_slug / slug
+    proj_html = proj_dir / "index.html"
     title = extract_title_from_html(proj_html) or slug
     date = html.escape(html.unescape(extract_date_from_html(proj_html) or ""))
-    card = build_card_html(slug, title, date)
+    sort_date = (sort_date or project_sort_date(proj_dir)
+                 or date_from_text(html.unescape(date))
+                 or datetime.now().strftime("%Y-%m-%d"))
+    card = build_card_html(slug, title, date, sort_date)
 
     if not page.is_file():
         render_category_page(cat_slug)
         return
     content = page.read_text(encoding="utf-8")
+    # odstrani "Projekti kmalu..." placeholder, če je
+    content = re.sub(r'\n?      <p style="[^"]*">Projekti kmalu\.\.\.</p>', '', content)
+    # odstrani staro kartico tega projekta (če obstaja)
     existing = re.compile(
-        r'      <a href="' + re.escape(slug) + r'/" class="project-card[^"]*">.*?</a>', re.S)
-    if existing.search(content):
-        content = existing.sub(lambda m: card, content, count=1)
+        r'      <a href="' + re.escape(slug) + r'/" class="project-card[^"]*"[^>]*>.*?</a>\n*', re.S)
+    content = existing.sub('', content, count=1)
+
+    # vstavi pred prvo kartico, ki je starejša
+    for m in CARD_RE.finditer(content):
+        if card_date(cat_slug, m.group(0), m.group(1)) < sort_date:
+            content = content[:m.start()] + card + "\n\n" + content[m.start():]
+            break
     else:
-        m = re.search(r'<section class="projects"[^>]*>\n', content)
-        if not m:
-            render_category_page(cat_slug)
-            return
-        # odstrani "Projekti kmalu..." placeholder, če je
-        content = re.sub(r'\n?      <p style="[^"]*">Projekti kmalu\.\.\.</p>', '', content)
-        m = re.search(r'<section class="projects"[^>]*>\n\n?', content)
-        content = content[:m.end()] + card + "\n\n" + content[m.end():]
+        cards = list(CARD_RE.finditer(content))
+        if cards:
+            last = cards[-1]
+            content = content[:last.end()] + "\n\n" + card + content[last.end():]
+        else:
+            m = re.search(r'<section class="projects"[^>]*>\n\n?', content)
+            if not m:
+                render_category_page(cat_slug)
+                return
+            content = content[:m.end()] + card + "\n\n" + content[m.end():]
     page.write_text(content, encoding="utf-8")
 
 def render_category_page(cat_slug: str):
@@ -520,12 +640,15 @@ def render_category_page(cat_slug: str):
             if not cover.exists(): continue
             title = extract_title_from_html(index_html) or proj_dir.name
             date = html.escape(html.unescape(extract_date_from_html(index_html) or ""))
-            projects.append((proj_dir.name, title, date))
+            sort_date = (project_sort_date(proj_dir)
+                         or date_from_text(html.unescape(date)) or "0000-00-00")
+            projects.append((proj_dir.name, title, date, sort_date))
 
+    projects.sort(key=lambda p: p[3], reverse=True)   # najnovejši na vrhu
     cards = []
-    for slug, title, date in projects:
+    for slug, title, date, sort_date in projects:
         safe_title = html.escape(title)
-        cards.append(f'''      <a href="{slug}/" class="project-card reveal">
+        cards.append(f'''      <a href="{slug}/" class="project-card reveal" data-date="{sort_date}">
         <div class="project-cover">
           <img src="{slug}/photos/cover.jpg" alt="{safe_title}" loading="lazy">
         </div>
@@ -849,6 +972,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
         # Natural sort po imenu
         files.sort(key=lambda x: natural_key(x[0]))
 
+        # Datum dogodka iz EXIF-a originalov (za kronološki vrstni red).
+        # Če Datum ni vpisan, ga izpolnimo sami (npr. "JUNIJ 2025").
+        sort_date = most_common_date([exif_date(d[:256 * 1024]) for _, d in files]) \
+            or date_from_text(date)
+        if not date and sort_date:
+            date = date_display(sort_date)
+
         processed = 0
         failed = []
         for i, (fname, data) in enumerate(files, start=1):
@@ -879,7 +1009,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
         # Generate HTML
         render_project_page(category, slug, project_name, processed, date, location, description)
-        add_card_to_category(category, slug)
+        add_card_to_category(category, slug, sort_date or "")
 
         # Push
         push_result = git_push(f"Dodan projekt: {project_name}")
@@ -1064,7 +1194,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
   <div class="row">
     <div>
       <label for="date">Datum</label>
-      <input type="text" id="date" name="date" placeholder="npr. Marec 2025">
+      <input type="text" id="date" name="date" placeholder="prazno = iz fotk (npr. MAREC 2025)">
     </div>
     <div>
       <label for="location">Lokacija</label>

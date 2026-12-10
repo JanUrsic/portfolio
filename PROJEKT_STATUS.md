@@ -299,6 +299,8 @@ Netlify MCP connector je povezan v Cowork. Orodja:
 
 - **Netlify (ne GitHub Pages):** hitrejši deploy (20-30 sek vs 1-2 min), bolj primeren za foto portfolio, boljše cache headers.
 
+- **Kronološki vrstni red (dec 2026):** kartice na kategorijskih straneh so razvrščene od najnovejše do najstarejše po datumu dogodka. Vsaka kartica ima `data-date="LLLL-MM-DD"` (iz EXIF DateTimeOriginal fotk). `objavi_web.py` nov projekt vstavi na pravo mesto; če polje Datum ostane prazno, ga izpolni iz EXIF-a (npr. "JUNIJ 2025"). Za ročno premikanje kartice popravi njen `data-date`.
+
 - **No Jekyll/Hugo/Astro:** static HTML je dovolj enostavno in bere se takoj. Build step samo doda friction.
 
 ---
