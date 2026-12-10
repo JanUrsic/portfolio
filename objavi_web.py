@@ -31,6 +31,7 @@ import tempfile
 import threading
 import time
 import unicodedata
+import urllib.parse
 import webbrowser
 from datetime import datetime
 from pathlib import Path
@@ -455,11 +456,16 @@ def render_project_page(cat_slug: str, slug: str, title: str, photo_count: int,
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(PROJECT_TEMPLATE.substitute(data), encoding="utf-8")
 
+def cover_version() -> str:
+    """Oznaka različice naslovnice (?v=...). Fotke so na Netlifyju v cache-u
+    za 1 leto, zato brez nove oznake obiskovalci še dolgo vidijo staro naslovnico."""
+    return datetime.now().strftime("%Y%m%d%H%M%S")
+
 def build_card_html(slug: str, title: str, date: str) -> str:
     safe_title = html.escape(title)
     return f'''      <a href="{slug}/" class="project-card reveal">
         <div class="project-cover">
-          <img src="{slug}/photos/cover.jpg" alt="{safe_title}" loading="lazy">
+          <img src="{slug}/photos/cover.jpg?v={cover_version()}" alt="{safe_title}" loading="lazy">
         </div>
         <div class="project-info">
           <h2 class="project-title">{safe_title}</h2>
@@ -541,6 +547,103 @@ def render_category_page(cat_slug: str):
     out_path = DST / cat_slug / "index.html"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(CATEGORY_TEMPLATE.substitute(data), encoding="utf-8")
+
+# ═══════════════════════════════════════════════════════════════════
+# NASLOVNICE OBSTOJEČIH PROJEKTOV
+# ═══════════════════════════════════════════════════════════════════
+
+SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+PHOTO_RE = re.compile(r"^\d+\.jpe?g$", re.I)
+
+def project_photos(project_dir: Path) -> list:
+    """Fotke galerije (01.jpg, 02.jpg …) brez cover.jpg, po vrsti."""
+    photos_dir = project_dir / "photos"
+    if not photos_dir.is_dir():
+        return []
+    return sorted((f.name for f in photos_dir.iterdir() if f.is_file() and PHOTO_RE.match(f.name)),
+                  key=natural_key)
+
+def current_cover_name(project_dir: Path, photos: list):
+    """Katera fotka iz galerije je trenutno naslovnica (primerja vsebino datotek)."""
+    cover = project_dir / "photos" / "cover.jpg"
+    if not cover.is_file():
+        return None
+    data = cover.read_bytes()
+    size = len(data)
+    for name in photos:
+        f = project_dir / "photos" / name
+        if f.stat().st_size == size and f.read_bytes() == data:
+            return name
+    return None
+
+def list_projects() -> dict:
+    """Vsi projekti po kategorijah. Najprej v vrstnem redu kot na strani, skriti na koncu."""
+    out = {}
+    for cat_slug, (cat_display, _) in CATEGORIES.items():
+        cat_dir = DST / cat_slug
+        page = cat_dir / "index.html"
+        page_html = page.read_text(encoding="utf-8") if page.is_file() else ""
+        order = re.findall(r'<a href="([^"/]+)/" class="project-card', page_html)
+        items = []
+        if cat_dir.is_dir():
+            for d in cat_dir.iterdir():
+                if not d.is_dir() or not SLUG_RE.match(d.name):
+                    continue
+                photos = project_photos(d)
+                if not photos:
+                    continue
+                items.append({
+                    "slug": d.name,
+                    "title": extract_title_from_html(d / "index.html") or d.name,
+                    "count": len(photos),
+                    "visible": d.name in order,
+                    "has_cover": (d / "photos" / "cover.jpg").is_file(),
+                })
+        items.sort(key=lambda p: (order.index(p["slug"]) if p["visible"] else 10_000, p["title"].lower()))
+        out[cat_slug] = {"name": cat_display, "projects": items}
+    return out
+
+def project_dir_for(category: str, slug: str):
+    if category not in CATEGORIES or not SLUG_RE.match(slug or ""):
+        return None
+    d = DST / category / slug
+    return d if d.is_dir() else None
+
+def set_cover(category: str, slug: str, photo: str) -> dict:
+    """Zamenja naslovnico obstoječega projekta. Projektne strani ne generira na novo."""
+    d = project_dir_for(category, slug)
+    if not d:
+        return {"ok": False, "error": "Projekta ne najdem."}
+    if not PHOTO_RE.match(photo or "") or not (d / "photos" / photo).is_file():
+        return {"ok": False, "error": "Te fotke v projektu ni."}
+
+    pre = git_sync()
+    if not pre["ok"]:
+        return {"ok": False, "error": pre["detail"]}
+
+    shutil.copy2(d / "photos" / photo, d / "photos" / "cover.jpg")
+
+    # Na kategorijski strani posodobi samo oznako različice slike te kartice.
+    page = DST / category / "index.html"
+    on_page = False
+    if page.is_file():
+        content = page.read_text(encoding="utf-8")
+        pattern = re.compile(r'src="' + re.escape(slug) + r'/photos/cover\.jpg(?:\?v=[0-9]+)?"')
+        if pattern.search(content):
+            on_page = True
+            content = pattern.sub(f'src="{slug}/photos/cover.jpg?v={cover_version()}"', content)
+            page.write_text(content, encoding="utf-8")
+
+    title = extract_title_from_html(d / "index.html") or slug
+    push_result = git_push(f"Nova naslovnica: {title}")
+    return {
+        "ok": True,
+        "title": title,
+        "on_page": on_page,
+        "category_url": f"{PORTFOLIO_LIVE_URL}/{category}/",
+        "pushed": push_result["pushed"],
+        "push_detail": push_result["detail"],
+    }
 
 def git_push(message: str) -> dict:
     """git add -A + commit + push. Vrne {'pushed': bool, 'detail': str}."""
@@ -642,7 +745,39 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _send_file(self, path: Path):
+        body = path.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", "image/jpeg")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_GET(self):
+        url = urllib.parse.urlsplit(self.path)
+        if url.path == "/api/projects":
+            self._send_json(200, list_projects())
+            return
+        if url.path == "/api/photos":
+            q = urllib.parse.parse_qs(url.query)
+            d = project_dir_for(q.get("category", [""])[0], q.get("slug", [""])[0])
+            if not d:
+                self._send_json(404, {"error": "Projekta ne najdem."})
+                return
+            photos = project_photos(d)
+            self._send_json(200, {"photos": photos, "cover": current_cover_name(d, photos),
+                                  "has_cover": (d / "photos" / "cover.jpg").is_file()})
+            return
+        m = re.match(r"^/img/([a-z]+)/([a-z0-9-]+)/([0-9A-Za-z.]+)$", url.path)
+        if m:
+            d = project_dir_for(m.group(1), m.group(2))
+            name = m.group(3)
+            if d and (PHOTO_RE.match(name) or name == "cover.jpg") and (d / "photos" / name).is_file():
+                self._send_file(d / "photos" / name)
+            else:
+                self.send_error(404)
+            return
         if self.path == "/" or self.path.startswith("/?"):
             body = HTML_PAGE.encode("utf-8")
             self.send_response(200)
@@ -654,6 +789,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send_error(404)
 
     def do_POST(self):
+        if self.path == "/api/set-cover":
+            try:
+                length = int(self.headers.get("Content-Length", 0))
+                data = json.loads(self.rfile.read(length) or b"{}")
+                self._send_json(200, set_cover(data.get("category", ""), data.get("slug", ""),
+                                               data.get("photo", "")))
+            except Exception as e:
+                self._send_json(500, {"ok": False, "error": str(e)})
+            return
         if self.path != "/publish":
             self.send_error(404)
             return
@@ -683,6 +827,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         date = fields.get("date", "").strip()
         location = fields.get("location", "").strip()
         description = fields.get("description", "").strip()
+        cover_name = fields.get("cover_name", "")
 
         if category not in CATEGORIES:
             return {"ok": False, "error": "Neveljavna kategorija"}
@@ -723,10 +868,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if processed == 0:
             return {"ok": False, "error": "Nobene fotke nisem uspel obdelati", "failed": failed}
 
-        # Cover
-        first = photos_dst / "01.jpg"
-        if first.exists():
-            shutil.copy2(first, photos_dst / "cover.jpg")
+        # Cover: izbrana fotka (zvezdica v vmesniku), sicer prva
+        cover_src = photos_dst / "01.jpg"
+        for i, (fname, _) in enumerate(files, start=1):
+            if cover_name and fname == cover_name and (photos_dst / f"{i:02d}.jpg").exists():
+                cover_src = photos_dst / f"{i:02d}.jpg"
+                break
+        if cover_src.exists():
+            shutil.copy2(cover_src, photos_dst / "cover.jpg")
 
         # Generate HTML
         render_project_page(category, slug, project_name, processed, date, location, description)
@@ -810,9 +959,13 @@ HTML_PAGE = r"""<!DOCTYPE html>
   .count-bar .clear { color: rgba(255,120,120,0.8); cursor: pointer; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; }
 
   .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; margin-top: 16px; max-height: 420px; overflow-y: auto; padding: 4px; }
-  .thumb { position: relative; aspect-ratio: 3/2; background: #222; overflow: hidden; border-radius: 4px; }
+  .thumb { position: relative; aspect-ratio: 3/2; background: #222; overflow: hidden; border-radius: 4px; cursor: pointer; transition: box-shadow 0.15s ease; }
+  .thumb.cover { box-shadow: 0 0 0 2px #fff; }
+  .thumb .star { position: absolute; left: 4px; bottom: 4px; background: rgba(0,0,0,0.75); color: #fff; font-size: 10px; letter-spacing: 1px; padding: 3px 7px; border-radius: 3px; font-weight: 600; opacity: 0; transition: opacity 0.2s ease; pointer-events: none; text-transform: uppercase; }
+  .thumb:hover .star { opacity: 1; }
+  .thumb.cover .star { display: none; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; }
-  .thumb .num { position: absolute; top: 4px; left: 4px; background: rgba(0,0,0,0.75); color: #fff; font-size: 10px; letter-spacing: 1px; padding: 2px 6px; border-radius: 3px; font-weight: 600; }
+  .thumb .num { white-space: nowrap; position: absolute; top: 4px; left: 4px; background: rgba(0,0,0,0.75); color: #fff; font-size: 10px; letter-spacing: 1px; padding: 2px 6px; border-radius: 3px; font-weight: 600; }
   .thumb.cover .num { background: #fff; color: #0a0a0a; }
   .thumb .remove { position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,0.75); color: #fff; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 12px; opacity: 0; transition: opacity 0.2s ease; }
   .thumb:hover .remove { opacity: 1; }
@@ -826,18 +979,49 @@ HTML_PAGE = r"""<!DOCTYPE html>
   button.submit:hover:not(:disabled) { background: rgba(255,255,255,0.88); transform: translateY(-1px); }
   button.submit:disabled { opacity: 0.4; cursor: not-allowed; }
 
-  #progress { display: none; margin-top: 24px; padding: 20px; background: rgba(255,255,255,0.04); border-radius: 6px; font-size: 14px; color: rgba(255,255,255,0.85); text-align: center; }
-  #progress.show { display: block; }
+  #progress, #coverProgress { display: none; margin-top: 24px; padding: 20px; background: rgba(255,255,255,0.04); border-radius: 6px; font-size: 14px; color: rgba(255,255,255,0.85); text-align: center; }
+  #progress.show, #coverProgress.show { display: block; }
   .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.2); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; vertical-align: middle; margin-right: 10px; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  #result { display: none; margin-top: 24px; padding: 20px; border-radius: 6px; font-size: 14px; }
-  #result.success { display: block; background: rgba(74,222,128,0.08); border: 1px solid rgba(74,222,128,0.3); color: #b5f5cc; }
-  #result.error   { display: block; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
-  #result a { color: inherit; border-bottom: 1px solid currentColor; padding-bottom: 1px; }
-  #result .reset { display: inline-block; margin-top: 12px; padding: 8px 16px; background: rgba(255,255,255,0.1); color: #fff; border-radius: 999px; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; border: 0; font-family: inherit; }
+  #result, #coverResult { display: none; margin-top: 24px; padding: 20px; border-radius: 6px; font-size: 14px; }
+  #result.success, #coverResult.success { display: block; background: rgba(74,222,128,0.08); border: 1px solid rgba(74,222,128,0.3); color: #b5f5cc; }
+  #result.error, #coverResult.error   { display: block; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
+  #result a, #coverResult a { color: inherit; border-bottom: 1px solid currentColor; padding-bottom: 1px; }
+  #result .reset, #coverResult .reset { display: inline-block; margin-top: 12px; padding: 8px 16px; background: rgba(255,255,255,0.1); color: #fff; border-radius: 999px; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; border: 0; font-family: inherit; }
 
   .note { font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 8px; font-weight: 300; }
+
+  /* Zavihki */
+  .tabs { display: flex; justify-content: center; gap: 8px; margin: -16px 0 32px; }
+  .tab { background: transparent; color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.18); padding: 10px 20px; border-radius: 999px; font-family: inherit; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; font-weight: 500; cursor: pointer; transition: all 0.2s ease; }
+  .tab:hover { color: #fff; border-color: rgba(255,255,255,0.4); }
+  .tab.active { background: #fff; color: #0a0a0a; border-color: #fff; }
+  [hidden] { display: none !important; }
+
+  /* Zamenjaj naslovnico */
+  .panel { background: #111; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 32px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill { background: transparent; color: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.18); padding: 8px 16px; border-radius: 999px; font-family: inherit; font-size: 13px; cursor: pointer; transition: all 0.2s ease; }
+  .pill:hover { color: #fff; border-color: rgba(255,255,255,0.4); }
+  .pill.active { background: #fff; color: #0a0a0a; border-color: #fff; }
+  .pill .n { opacity: 0.5; margin-left: 6px; font-size: 12px; }
+  .proj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+  .proj { position: relative; aspect-ratio: 3/2; background: #1a1a1a; border-radius: 4px; overflow: hidden; cursor: pointer; border: 0; padding: 0; font-family: inherit; color: #fff; text-align: left; transition: box-shadow 0.15s ease; }
+  .proj img { width: 100%; height: 100%; object-fit: cover; display: block; filter: brightness(0.7); transition: filter 0.2s ease; }
+  .proj:hover img, .proj.active img { filter: brightness(0.9); }
+  .proj.active { box-shadow: 0 0 0 2px #fff; }
+  .proj .t { position: absolute; left: 10px; right: 10px; bottom: 8px; font-size: 12px; font-weight: 600; line-height: 1.3; text-shadow: 0 1px 6px rgba(0,0,0,0.6); }
+  .proj .hid { position: absolute; top: 6px; left: 6px; background: rgba(0,0,0,0.75); font-size: 9px; letter-spacing: 1px; text-transform: uppercase; padding: 2px 6px; border-radius: 3px; color: rgba(255,255,255,0.7); }
+  .proj.hidden-proj { opacity: 0.55; }
+  .empty { color: rgba(255,255,255,0.4); font-size: 14px; padding: 12px 0; }
+  .thumbs.big { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); max-height: 560px; }
+  .thumb.now .num { background: rgba(255,255,255,0.25); }
+  .chosen { display: flex; gap: 20px; align-items: center; margin-top: 24px; padding: 16px; background: rgba(255,255,255,0.04); border-radius: 6px; }
+  .chosen .box { width: 180px; aspect-ratio: 3/2; flex: none; border-radius: 4px; overflow: hidden; background: #222; }
+  .chosen .box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .chosen .lbl { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: rgba(255,255,255,0.5); font-weight: 500; margin-bottom: 6px; }
+  .chosen .txt { font-size: 14px; color: rgba(255,255,255,0.85); line-height: 1.5; }
 </style>
 </head>
 <body>
@@ -846,9 +1030,14 @@ HTML_PAGE = r"""<!DOCTYPE html>
 <header class="hdr">
   <span class="logo-name">Jan Uršič</span>
   <span class="logo-tag">Photography</span>
-  <h1>Objavi projekt</h1>
-  <p>Povleci fotke iz SSD-ja ali Finderja. Vse ostalo naredim jaz.</p>
+  <h1 id="hdrTitle">Objavi projekt</h1>
+  <p id="hdrSub">Povleci fotke iz SSD-ja ali Finderja. Vse ostalo naredim jaz.</p>
 </header>
+
+<div class="tabs">
+  <button type="button" class="tab active" data-view="publish">Nov projekt</button>
+  <button type="button" class="tab" data-view="cover">Zamenjaj naslovnico</button>
+</div>
 
 <form id="form" autocomplete="off">
 
@@ -904,7 +1093,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
   <div class="thumbs" id="thumbs"></div>
 
-  <p class="note">Prva fotka (<strong>01</strong>) postane cover slika za kartico na kategorijski strani.</p>
+  <p class="note">Klikni fotko, ki naj bo <strong>naslovnica</strong> (slika na kartici projekta). Če ne izbereš, je naslovnica prva fotka.</p>
 
   <div class="submit-area">
     <button type="submit" class="submit" id="submitBtn" disabled>Objavi na splet</button>
@@ -919,10 +1108,41 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
 </form>
 
+<div class="panel" id="coverView" hidden>
+  <div class="section-title">1. Kategorija</div>
+  <div class="pills" id="coverCats"></div>
+
+  <div class="section-title">2. Projekt</div>
+  <div class="proj-grid" id="coverProjects"><p class="empty">Nalagam projekte…</p></div>
+
+  <div id="coverStep3" hidden>
+    <div class="section-title">3. Nova naslovnica</div>
+    <p class="note" style="margin:0 0 4px">Klikni fotko, ki naj bo na kartici projekta. Tista z oznako <strong>zdaj</strong> je trenutna naslovnica.</p>
+    <div class="thumbs big" id="coverPhotos"></div>
+    <div class="chosen" id="coverChosen" hidden>
+      <div class="box"><img id="coverChosenImg" alt=""></div>
+      <div>
+        <div class="lbl">Tako bo izgledala kartica</div>
+        <div class="txt" id="coverChosenTxt"></div>
+      </div>
+    </div>
+    <div class="submit-area">
+      <button type="button" class="submit" id="coverBtn" disabled>Objavi novo naslovnico</button>
+    </div>
+  </div>
+
+  <div id="coverProgress">
+    <span class="spinner"></span>
+    <span>Menjam naslovnico in pošiljam na splet…</span>
+  </div>
+  <div id="coverResult"></div>
+</div>
+
 </div>
 
 <script>
 let files = [];
+let coverName = null;   // ime fotke, ki je naslovnica (null = prva)
 
 const dropzone = document.getElementById('dropzone');
 const fileInput = document.getElementById('fileInput');
@@ -948,14 +1168,19 @@ function updateUI() {
     return;
   }
   files.sort((a, b) => naturalCompare(a.name, b.name));
+  if (!files.some(f => f.name === coverName)) coverName = files[0].name;
   files.forEach((f, idx) => {
+    const isCover = f.name === coverName;
     const t = document.createElement('div');
-    t.className = 'thumb' + (idx === 0 ? ' cover' : '');
-    const num = String(idx + 1).padStart(2, '0') + (idx === 0 ? ' · cover' : '');
+    t.className = 'thumb' + (isCover ? ' cover' : '');
+    t.dataset.idx = idx;
+    t.title = isCover ? 'Naslovnica' : 'Klikni za naslovnico';
+    const num = isCover ? '★ naslovnica' : String(idx + 1).padStart(2, '0');
     const url = URL.createObjectURL(f);
     t.innerHTML = `
       <img src="${url}" onload="URL.revokeObjectURL(this.src)">
       <span class="num">${num}</span>
+      <span class="star">☆ naslovnica</span>
       <span class="remove" data-idx="${idx}" title="Odstrani">×</span>
     `;
     thumbs.appendChild(t);
@@ -966,13 +1191,19 @@ function updateUI() {
 }
 
 thumbs.addEventListener('click', (e) => {
-  if (!e.target.classList.contains('remove')) return;
-  const idx = parseInt(e.target.dataset.idx, 10);
-  files.splice(idx, 1);
+  if (e.target.classList.contains('remove')) {
+    const idx = parseInt(e.target.dataset.idx, 10);
+    files.splice(idx, 1);
+    updateUI();
+    return;
+  }
+  const t = e.target.closest('.thumb');
+  if (!t) return;
+  coverName = files[parseInt(t.dataset.idx, 10)].name;
   updateUI();
 });
 
-clearBtn.addEventListener('click', () => { files = []; updateUI(); });
+clearBtn.addEventListener('click', () => { files = []; coverName = null; updateUI(); });
 
 function addFiles(list) {
   for (const f of list) {
@@ -1014,6 +1245,7 @@ form.addEventListener('submit', async (e) => {
   fd.append('date', document.getElementById('date').value);
   fd.append('location', document.getElementById('location').value);
   fd.append('description', document.getElementById('description').value);
+  fd.append('cover_name', coverName || '');
   files.forEach(f => fd.append('files', f, f.name));
 
   // Show "processing" after 2s
@@ -1061,6 +1293,7 @@ form.addEventListener('submit', async (e) => {
 
 function resetForm() {
   files = [];
+  coverName = null;
   updateUI();
   form.reset();
   document.getElementById('category').value = 'koncerti';
@@ -1070,6 +1303,160 @@ function resetForm() {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 window.resetForm = resetForm;
+
+// ─── Zavihki ───────────────────────────────────────────────
+const coverView = document.getElementById('coverView');
+const HDR = {
+  publish: ['Objavi projekt', 'Povleci fotke iz SSD-ja ali Finderja. Vse ostalo naredim jaz.'],
+  cover:   ['Zamenjaj naslovnico', 'Izberi projekt in klikni fotko, ki naj bo na kartici.'],
+};
+document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => {
+  const v = btn.dataset.view;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === btn));
+  form.hidden = v !== 'publish';
+  coverView.hidden = v !== 'cover';
+  document.getElementById('hdrTitle').textContent = HDR[v][0];
+  document.getElementById('hdrSub').textContent = HDR[v][1];
+  if (v === 'cover') loadProjects();
+}));
+
+// ─── Zamenjaj naslovnico ───────────────────────────────────
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let projData = null, curCat = null, curProj = null, curCover = null, pick = null;
+const coverCats = document.getElementById('coverCats');
+const coverProjects = document.getElementById('coverProjects');
+const coverStep3 = document.getElementById('coverStep3');
+const coverPhotos = document.getElementById('coverPhotos');
+const coverBtn = document.getElementById('coverBtn');
+const coverChosen = document.getElementById('coverChosen');
+const coverProgress = document.getElementById('coverProgress');
+const coverResult = document.getElementById('coverResult');
+
+async function loadProjects(keep) {
+  try {
+    projData = await (await fetch('/api/projects')).json();
+  } catch (err) {
+    coverProjects.innerHTML = '<p class="empty">Projektov ne morem naložiti.</p>';
+    return;
+  }
+  if (!curCat || !projData[curCat]) {
+    curCat = Object.keys(projData).find(c => projData[c].projects.length) || 'komercialno';
+  }
+  renderCats();
+  renderProjects();
+  if (!keep) { curProj = null; coverStep3.hidden = true; }
+}
+
+function renderCats() {
+  coverCats.innerHTML = Object.entries(projData).map(([slug, c]) =>
+    `<button type="button" class="pill${slug === curCat ? ' active' : ''}" data-cat="${slug}">${esc(c.name)}<span class="n">${c.projects.length}</span></button>`
+  ).join('');
+}
+coverCats.addEventListener('click', (e) => {
+  const b = e.target.closest('.pill'); if (!b) return;
+  curCat = b.dataset.cat; curProj = null;
+  coverStep3.hidden = true; coverResult.className = ''; coverResult.innerHTML = '';
+  renderCats(); renderProjects();
+});
+
+function renderProjects() {
+  const list = projData[curCat].projects;
+  if (!list.length) { coverProjects.innerHTML = '<p class="empty">V tej kategoriji še ni projektov.</p>'; return; }
+  const t = Date.now();
+  coverProjects.innerHTML = list.map(p => {
+    const img = p.has_cover ? 'cover.jpg' : '01.jpg';
+    return `<button type="button" class="proj${p.slug === curProj ? ' active' : ''}${p.visible ? '' : ' hidden-proj'}" data-slug="${p.slug}" title="${esc(p.title)}">
+      <img src="/img/${curCat}/${p.slug}/${img}?t=${t}" alt="" loading="lazy">
+      ${p.visible ? '' : '<span class="hid">ni na strani</span>'}
+      <span class="t">${esc(p.title)}</span>
+    </button>`;
+  }).join('');
+}
+coverProjects.addEventListener('click', (e) => {
+  const b = e.target.closest('.proj'); if (!b) return;
+  curProj = b.dataset.slug;
+  coverResult.className = ''; coverResult.innerHTML = '';
+  coverProjects.querySelectorAll('.proj').forEach(x => x.classList.toggle('active', x === b));
+  loadPhotos();
+});
+
+async function loadPhotos(noScroll) {
+  coverStep3.hidden = false;
+  coverPhotos.innerHTML = '<p class="empty">Nalagam fotke…</p>';
+  pick = null; updatePick();
+  const data = await (await fetch(`/api/photos?category=${curCat}&slug=${encodeURIComponent(curProj)}`)).json();
+  curCover = data.cover;
+  coverPhotos.innerHTML = data.photos.map((name, i) =>
+    `<div class="thumb${name === curCover ? ' now' : ''}" data-name="${name}">
+      <img src="/img/${curCat}/${curProj}/${name}" loading="lazy" alt="">
+      <span class="num">${String(i + 1).padStart(2, '0')}${name === curCover ? ' · zdaj' : ''}</span>
+      <span class="star">☆ naslovnica</span>
+    </div>`).join('');
+  if (!noScroll) coverStep3.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+coverPhotos.addEventListener('click', (e) => {
+  const t = e.target.closest('.thumb'); if (!t) return;
+  pick = t.dataset.name;
+  updatePick();
+});
+
+function updatePick() {
+  coverPhotos.querySelectorAll('.thumb').forEach(t => {
+    const on = t.dataset.name === pick;
+    t.classList.toggle('cover', on);
+    const num = t.querySelector('.num');
+    num.textContent = num.textContent.replace(' · ★ nova', '') + (on ? ' · ★ nova' : '');
+  });
+  const same = pick && pick === curCover;
+  coverBtn.disabled = !pick || same;
+  coverChosen.hidden = !pick;
+  if (pick) {
+    const p = projData[curCat].projects.find(x => x.slug === curProj);
+    document.getElementById('coverChosenImg').src = `/img/${curCat}/${curProj}/${pick}`;
+    document.getElementById('coverChosenTxt').innerHTML = same
+      ? 'To je že trenutna naslovnica.'
+      : `<strong>${esc(p.title)}</strong><br>Klikni spodnji gumb in nova naslovnica gre na splet.`;
+  }
+}
+
+coverBtn.addEventListener('click', async () => {
+  if (!pick) return;
+  coverBtn.disabled = true;
+  coverResult.className = ''; coverResult.innerHTML = '';
+  coverProgress.classList.add('show');
+  try {
+    const resp = await fetch('/api/set-cover', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ category: curCat, slug: curProj, photo: pick }),
+    });
+    const data = await resp.json();
+    coverProgress.classList.remove('show');
+    if (!data.ok) {
+      coverResult.className = 'error';
+      coverResult.innerHTML = `<strong>❌ Napaka:</strong> ${esc(data.error || 'Nekaj je šlo narobe')}`;
+      coverBtn.disabled = false;
+      return;
+    }
+    if (!data.pushed) {
+      coverResult.className = 'error';
+      coverResult.innerHTML = `<strong>⚠ Naslovnica je zamenjana lokalno, a NI na spletu.</strong><br>${esc(data.push_detail)}`;
+    } else {
+      coverResult.className = 'success';
+      coverResult.innerHTML = `<strong>✅ Nova naslovnica je objavljena.</strong><br>`
+        + `<strong>Kategorija:</strong> <a href="${data.category_url}" target="_blank">${data.category_url}</a><br>`
+        + (data.on_page ? '' : '<br><small>Ta projekt trenutno ni prikazan na kategorijski strani, zato se sprememba vidi šele, ko ga spet prikažemo.</small><br>')
+        + `<br><small>Netlify objavi v ~1 min.</small>`;
+    }
+    curCover = pick;
+    await loadProjects(true);
+    await loadPhotos(true);
+  } catch (err) {
+    coverProgress.classList.remove('show');
+    coverResult.className = 'error';
+    coverResult.innerHTML = `<strong>❌ Napaka:</strong> ${esc(err.message)}`;
+    coverBtn.disabled = false;
+  }
+});
 </script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 **Namen tega dokumenta:** komplet handoff za vsako prihodnjo Claude sejo. Preberi tega preden karkoli delaš.
 
 **Ustvarjeno:** december 2026
-**Zadnja posodobitev:** 9. december 2026
+**Zadnja posodobitev:** 10. december 2026
 
 ---
 
@@ -109,7 +109,7 @@
    - Vpiši ime projekta
    - Opcijsko: Datum, Lokacija, kratek Opis
    - Drag-drop fotke v dropzone (iz Finderja, SSD-ja, Downloads, kjer koli)
-   - Prva fotka = cover (označena z "01 · cover")
+   - Klik na fotko = naslovnica (označena z "★ naslovnica"); če ne izbereš, je naslovnica prva fotka
    - Lahko odstrani posamezne fotke z × gumbom
    - Klik **"Objavi na splet"**
 
@@ -124,6 +124,8 @@
 6. Netlify auto-detektira push → deploy v 20-30 sek
 
 7. Hard refresh brskalnik → stran je live
+
+**Zamenjava naslovnice obstoječega projekta (od 10. 12. 2026):** v istem vmesniku zavihek **"Zamenjaj naslovnico"** → kategorija → projekt → klik na fotko → "Objavi novo naslovnico". Skripta skopira izbrano `NN.jpg` v `photos/cover.jpg`, na kategorijski strani tej kartici posodobi samo `?v=` oznako slike (fotke so na Netlifyju v cache-u 1 leto, brez nove oznake bi obiskovalci videli staro naslovnico), nato commit + push. Projektnih `index.html` se ne dotika. Skriti projekti so v seznamu označeni "ni na strani".
 
 **Zapiranje:** Ctrl+C v Terminal okno ali Cmd+Q.
 
