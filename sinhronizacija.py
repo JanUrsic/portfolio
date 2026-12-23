@@ -187,6 +187,7 @@ $gallery
   <span class="lightbox-counter" id="lightboxCounter">1 / $count</span>
 </div>
 
+<script src="../../gallery.js"></script>
 <script>
   const hamburger = document.getElementById('hamburger');
   const mobileMenu = document.getElementById('mobileMenu');
@@ -457,13 +458,42 @@ def extract_date_from_html(html_path: Path) -> str | None:
         pass
     return None
 
-def build_gallery_html(count: int, title: str) -> str:
+def photo_size_attrs(path: Path) -> str:
+    """' width="2000" height="1333"' iz JPEG glave (upošteva EXIF zasuk) ali ''.
+    gallery.js iz tega ve, katera fotka je pokončna. Samo stdlib."""
+    import struct
+    try:
+        data = path.read_bytes()
+        i, turned = 2, False
+        while i + 9 <= len(data) and data[i] == 0xFF:
+            marker = data[i + 1]
+            seg_len = struct.unpack(">H", data[i + 2:i + 4])[0]
+            if marker == 0xE1 and data[i + 4:i + 10] == b"Exif\x00\x00":
+                t = data[i + 10:i + 2 + seg_len]
+                end = "<" if t[:2] == b"II" else ">"
+                off = struct.unpack(end + "I", t[4:8])[0]
+                for k in range(struct.unpack(end + "H", t[off:off + 2])[0]):
+                    e = off + 2 + k * 12
+                    if struct.unpack(end + "H", t[e:e + 2])[0] == 0x0112:
+                        turned = struct.unpack(end + "H", t[e + 8:e + 10])[0] >= 5
+            elif 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+                h, w = struct.unpack(">HH", data[i + 5:i + 9])
+                if turned:
+                    w, h = h, w
+                return f' width="{w}" height="{h}"' if w and h else ""
+            i += 2 + seg_len
+    except (OSError, struct.error, IndexError):
+        pass
+    return ""
+
+def build_gallery_html(count: int, title: str, photos_dir: Path) -> str:
     lines = []
     for i in range(1, count + 1):
         pad = f"{i:02d}"
+        size = photo_size_attrs(photos_dir / f"{pad}.jpg")
         lines.append(
             f'      <div class="gallery-item"><img src="photos/{pad}.jpg" '
-            f'data-full="photos/{pad}.jpg" alt="{title} — kader {pad}" loading="lazy"></div>'
+            f'data-full="photos/{pad}.jpg" alt="{title} — kader {pad}"{size} loading="lazy"></div>'
         )
     return "\n".join(lines)
 
@@ -552,7 +582,7 @@ def process_project(cat_upper: str, cat_slug: str, cat_display: str, project_src
             "cat_display_lower": cat_display.lower(),
             "count": count,
             "date": datetime.now().strftime("%Y"),
-            "gallery": build_gallery_html(count, title),
+            "gallery": build_gallery_html(count, title, photos_dst),
             "nav_socials": make_nav_socials(),
             "mobile_socials": make_mobile_socials(),
         }

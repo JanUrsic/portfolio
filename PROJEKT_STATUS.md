@@ -285,6 +285,8 @@ Netlify MCP connector je povezan v Cowork. Orodja:
 
 ## 🧠 KLJUČNE ODLOČITVE (zakaj je stvari tako kot je)
 
+- **Postavitev "Zgodba" (gallery.js, 23. 12. 2026):** galerije z vsaj eno pokončno fotko: velika pokončna ob dveh ležečih, vmes vrste ležečih, brez obrezovanja. Potrebuje `width`/`height` na `<img>` (vpiše ju objavi_web.py) in se naloži pred skripto za povečavo. Galerije s samimi ležečimi ostanejo v stolpcih.
+
 - **Masonry galerija (ne fixed aspect ratio):** user želi da se fotke prikažejo v naravnem razmerju (portret stay portret, landscape stay landscape). CSS columns `column-count: 3` + `break-inside: avoid`.
 
 - **Horizontal 3:2 cover kartice + gap: 0:** inspirirano z Rok Mlinar portfoliom (https://rokmlinar.com/commercial). User je to eksplicitno izbral.
