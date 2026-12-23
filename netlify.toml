@@ -30,11 +30,11 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
-# CSS: cache za 1 dan (lahko se posodobi)
+# CSS: brskalnik vedno preveri, ali je nova verzija (sprememba dizajna je vidna takoj)
 [[headers]]
   for = "/*.css"
   [headers.values]
-    Cache-Control = "public, max-age=86400, must-revalidate"
+    Cache-Control = "public, max-age=0, must-revalidate"
 
 # HTML: vedno sveže, nič cache-a
 [[headers]]

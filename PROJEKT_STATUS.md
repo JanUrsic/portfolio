@@ -285,7 +285,9 @@ Netlify MCP connector je povezan v Cowork. Orodja:
 
 ## 🧠 KLJUČNE ODLOČITVE (zakaj je stvari tako kot je)
 
-- **Postavitev "Zgodba" (gallery.js, 23. 12. 2026):** galerije z vsaj eno pokončno fotko: velika pokončna ob dveh ležečih, vmes vrste ležečih, brez obrezovanja. Potrebuje `width`/`height` na `<img>` (vpiše ju objavi_web.py) in se naloži pred skripto za povečavo. Galerije s samimi ležečimi ostanejo v stolpcih.
+- **Postavitev "Zgodba" (gallery.js, 23. 12. 2026):** galerije z vsaj eno pokončno fotko: velika pokončna ob dveh ležečih, vmes vrste ležečih, brez obrezovanja. Potrebuje `width`/`height` na `<img>` (vpiše ju objavi_web.py) in se naloži pred skripto za povečavo. Galerije s samimi ležečimi ostanejo v stolpcih. Nad 1600 px širine dobi blok še tretjo enoto (pokončna ali dve ležeči).
+
+- **Mreža čez cel zaslon (23. 12. 2026):** `.container` nima več omejitve 1400 px; robova sta poravnana z menijem (36 px).
 
 - **Masonry galerija (ne fixed aspect ratio):** user želi da se fotke prikažejo v naravnem razmerju (portret stay portret, landscape stay landscape). CSS columns `column-count: 3` + `break-inside: avoid`.
 
