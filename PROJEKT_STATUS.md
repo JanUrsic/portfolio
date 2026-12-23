@@ -161,7 +161,7 @@
   - All-caps + letter-spacing za nav labels
   - -0.02em letter-spacing za velike naslove
 - **Komponente:**
-  - **Kartice na kategorijskih straneh:** 3:2 aspect ratio, gap 0 (dotikajo se), hover-reveal naslov (bottom-left overlay)
+  - **Kartice na kategorijskih straneh:** 3:2 aspect ratio, gap 16px (kot v galeriji), hover-reveal naslov (bottom-left overlay)
   - **Galerija v projektu:** CSS columns masonry (naravna aspect ratija fotk)
   - **Nav:** fixed top, logo-left + category-pills-center + socials-right, hamburger na mobile
   - **Hero (domov):** 4 full-viewport paneli, horizontalno slidanje
@@ -289,7 +289,7 @@ Netlify MCP connector je povezan v Cowork. Orodja:
 
 - **Masonry galerija (ne fixed aspect ratio):** user želi da se fotke prikažejo v naravnem razmerju (portret stay portret, landscape stay landscape). CSS columns `column-count: 3` + `break-inside: avoid`.
 
-- **Horizontal 3:2 cover kartice + gap: 0:** inspirirano z Rok Mlinar portfoliom (https://rokmlinar.com/commercial). User je to eksplicitno izbral.
+- **Horizontal 3:2 cover kartice, gap 16px (od 23. 12. 2026, prej 0):** inspirirano z Rok Mlinar portfoliom (https://rokmlinar.com/commercial). User je to eksplicitno izbral.
 
 - **Hover-reveal naslov na kartici:** naslov je skrit v mirovanju, pojavi se on hover (bottom-left overlay + brightness dim na sliki). Na mobile vedno viden pod sliko (ker touch nima hover).
 

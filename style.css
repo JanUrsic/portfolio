@@ -261,7 +261,7 @@ button { font-family: inherit; cursor: pointer; background: none; border: 0; col
 .projects {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 0;
+  gap: 16px;
   padding-bottom: 120px;
 }
 .project-card {
@@ -542,7 +542,7 @@ button { font-family: inherit; cursor: pointer; background: none; border: 0; col
   .nav { padding: 14px 24px; gap: 16px; }
   .cat-pill { padding: 8px 12px; font-size: 10px; letter-spacing: 1.5px; }
   .container { padding: 0 24px; }
-  .projects { grid-template-columns: repeat(2, 1fr); gap: 0; }
+  .projects { grid-template-columns: repeat(2, 1fr); gap: 16px; }
   .gallery { column-count: 2; column-gap: 14px; }
   .gallery-item { margin-bottom: 14px; }
   .project-hero { grid-template-columns: 1fr; gap: 32px; }
