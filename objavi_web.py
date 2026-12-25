@@ -156,7 +156,7 @@ $gallery
 
     <div class="project-bottom-nav">
       <a href="../" class="btn-back">← Nazaj na vse $cat_back</a>
-      <p class="contact-cta">Za podobno produkcijo — <a href="mailto:hello@janursic.com">hello@janursic.com</a></p>
+      <p class="contact-cta">Za podobno produkcijo — <a href="mailto:info@janursic.com">info@janursic.com</a></p>
     </div>
   </div>
 
