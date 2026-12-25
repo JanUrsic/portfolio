@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Jan Uršič, fotograf iz okolice Kamnika. Šport, dogodki, koncerti in fotografije za podjetja po vsej Sloveniji. Pošljite povpraševanje.">
+<title>O meni — Jan Uršič Photography</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<style>
+
+  .about{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:72px;align-items:start;padding:24px 0 110px}
+  .about h1{font-size:clamp(52px,8vw,128px);font-weight:700;letter-spacing:-.035em;line-height:1.08;text-transform:uppercase;margin-bottom:28px}
+  .about-text{max-width:560px;font-size:clamp(17px,1.25vw,19px);font-weight:300;line-height:1.55;color:rgba(255,255,255,.82)}
+  .about-text p+p{margin-top:16px}
+  .btn-solid{display:inline-block;margin-top:36px;padding:16px 26px;border-radius:999px;background:#fff;color:#0a0a0a;border:1px solid #fff;font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:600;transition:background .2s,color .2s}
+  .btn-solid:hover{background:transparent;color:#fff}
+  .portrait{height:auto;aspect-ratio:4/5;max-height:calc(100svh - 170px);width:100%;object-fit:cover;object-position:50% 25%;background:#141414}
+
+  .h-sec{font-size:clamp(26px,3vw,44px);font-weight:700;letter-spacing:-.02em;line-height:1.1;margin-bottom:36px}
+  .clients{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:72px;align-items:start;padding:88px 0 120px;border-top:1px solid rgba(255,255,255,.1)}
+  .clients ul{list-style:none}
+  .clients li a{display:block;padding:5px 0;font-size:clamp(26px,3vw,44px);font-weight:600;letter-spacing:-.015em;line-height:1.25;color:rgba(255,255,255,.62);transition:color .2s}
+  .clients li a:hover,.clients li a:focus-visible,.clients li a.on{color:#fff}
+  .clients-photo{aspect-ratio:3/2;overflow:hidden;background:#141414;position:sticky;top:110px}
+  .clients-photo img{width:100%;height:100%;object-fit:cover}
+
+  .block{padding:88px 0 96px;border-top:1px solid rgba(255,255,255,.1)}
+  .work{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 16px}
+  .work a{display:block}
+  .work img{aspect-ratio:3/2;width:100%;object-fit:cover;margin-bottom:18px;transition:opacity .25s}
+  .work a:hover img{opacity:.75}
+  .work h3,.steps h3{font-size:20px;font-weight:600;letter-spacing:-.01em;line-height:1.3;margin-bottom:6px}
+  .work p,.steps p,.note{color:rgba(255,255,255,.72);font-weight:300;font-size:17px;max-width:44ch}
+  .steps{list-style:none;counter-reset:k;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 32px}
+  .steps li{counter-increment:k}
+  .steps li::before{content:counter(k);display:block;font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1;margin-bottom:20px}
+  .note{margin-top:48px;max-width:60ch;color:#fff}
+  .contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:72px;padding:88px 0 120px;border-top:1px solid rgba(255,255,255,.1);scroll-margin-top:60px}
+  .contact .h-sec{margin-bottom:18px}
+  .contact-lead{color:rgba(255,255,255,.72);font-weight:300;font-size:17px;max-width:400px}
+  .direct{list-style:none;margin-top:40px;display:grid;gap:14px;font-size:17px}
+  .direct span{display:block;font-size:13px;color:rgba(255,255,255,.55)}
+  .direct a{border-bottom:1px solid rgba(255,255,255,.3)}
+  .direct a:hover{border-color:#fff}
+  form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 24px}
+  .full{grid-column:1/-1}
+  form label,form legend{display:block;font-size:13px;color:rgba(255,255,255,.65);margin-bottom:6px}
+  form input:not([type=radio]),form textarea{width:100%;min-height:48px;padding:10px 0;font:400 17px/1.5 inherit;font-family:inherit;color:#fff;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.3);border-radius:0;color-scheme:dark}
+  form textarea{min-height:120px;resize:vertical}
+  form input:focus,form textarea:focus{outline:0;border-color:#fff;box-shadow:0 1px 0 #fff}
+  fieldset{border:0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .chips label{position:relative;margin:0}
+  .chips input{position:absolute;opacity:0;inset:0}
+  .chips span{display:block;padding:11px 18px;border:1px solid rgba(255,255,255,.25);border-radius:999px;font-size:14px;color:rgba(255,255,255,.8);cursor:pointer;transition:.2s}
+  .chips span:hover{border-color:#fff}
+  .chips input:checked+span{background:#fff;border-color:#fff;color:#0a0a0a}
+  .chips input:focus-visible+span,a:focus-visible,button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  form .btn-solid{margin:0;cursor:pointer}
+  .send{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center}
+  .send p{font-size:13px;color:rgba(255,255,255,.55);max-width:300px}
+  .status{font-size:16px}
+  .status:empty{display:none}
+  .hp{display:none}
+
+  @media (max-width:1100px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.about,.clients,.contact{gap:40px}}
+  @media (max-width:760px){
+    .about,.clients,.contact{grid-template-columns:minmax(0,1fr)}
+    .about{padding:8px 0 72px;gap:32px}
+    .about h1{font-size:clamp(52px,18vw,96px);margin-bottom:24px}
+    .portrait{max-height:none}
+    .clients,.contact,.block{padding:56px 0 64px}
+    .work,.steps{grid-template-columns:minmax(0,1fr);gap:36px}
+    .steps li{display:grid;grid-template-columns:44px minmax(0,1fr)}
+    .steps li::before{grid-row:1/3;font-size:32px;margin:0}
+    .steps h3,.steps p{grid-column:2}
+    .clients-photo{display:none}
+    .clients ul{gap:0 22px}
+    .h-sec{margin-bottom:22px}
+    .clients li a{color:#fff;padding:7px 0}
+  }
+  @media (max-width:420px){form{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <a href="../" class="logo">
+    <span class="logo-name">Jan Uršič</span>
+    <span class="logo-tag">Photography</span>
+  </a>
+
+  <ul class="nav-cats" aria-label="Kategorije">
+    <li><a href="../komercialno/" class="cat-pill ">Komercialno</a></li>
+    <li><a href="../dogodki/" class="cat-pill ">Dogodki</a></li>
+    <li><a href="../sport/" class="cat-pill">Šport</a></li>
+    <li><a href="../koncerti/" class="cat-pill ">Koncerti</a></li>
+  </ul>
+
+  <ul class="nav-socials" aria-label="O meni in družbena omrežja">
+    <li><a href="../o-meni/" class="nav-about active" aria-current="page">O meni</a></li>
+    <li><a href="https://www.instagram.com/janursic/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zM7.6 3.8h8.8a3.8 3.8 0 0 1 3.8 3.8v8.8a3.8 3.8 0 0 1-3.8 3.8H7.6a3.8 3.8 0 0 1-3.8-3.8V7.6a3.8 3.8 0 0 1 3.8-3.8zM12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10zM12 8.7a3.3 3.3 0 1 0 0 6.6a3.3 3.3 0 1 0 0-6.6zM17.3 5.5a1.2 1.2 0 1 0 0 2.4a1.2 1.2 0 1 0 0-2.4z"/></svg></a></li>
+  </ul>
+
+  <button class="hamburger" id="hamburger" aria-label="Meni" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <ul class="mobile-menu-cats">
+    <li><a href="../komercialno/" class="">Komercialno</a></li>
+    <li><a href="../dogodki/" class="">Dogodki</a></li>
+    <li><a href="../sport/" class="">Šport</a></li>
+    <li><a href="../koncerti/" class="">Koncerti</a></li>
+    <li class="mobile-about"><a href="../o-meni/" class="active" aria-current="page">O meni in kontakt</a></li>
+  </ul>
+  <div class="mobile-menu-socials">
+    <a href="https://www.instagram.com/janursic/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zM7.6 3.8h8.8a3.8 3.8 0 0 1 3.8 3.8v8.8a3.8 3.8 0 0 1-3.8 3.8H7.6a3.8 3.8 0 0 1-3.8-3.8V7.6a3.8 3.8 0 0 1 3.8-3.8zM12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10zM12 8.7a3.3 3.3 0 1 0 0 6.6a3.3 3.3 0 1 0 0-6.6zM17.3 5.5a1.2 1.2 0 1 0 0 2.4a1.2 1.2 0 1 0 0-2.4z"/></svg></a>
+  </div>
+</div>
+
+<main class="page">
+  <div class="container">
+
+    <section class="about">
+      <div>
+        <h1>Jan<br>Uršič</h1>
+        <div class="about-text">
+          <p>Sem Jan Uršič, fotograf iz okolice Kamnika. Najraje sem tam, kjer se nekaj dogaja: ob igrišču, pod odrom ali sredi zabave, na kateri sem edini brez pijače v roki.</p>
+          <p>Leta 2021 sem kupil svoj prvi full-frame fotoaparat in začel fotografirati za dušo. Dve leti pozneje sem se zaposlil kot fotograf v podjetju Lelosi in hobi je uradno postal služba. Še vedno me najbolj vleče to, da noben projekt ni enak prejšnjemu.</p>
+          <p>Hitro se odzovem ter se držim dogovorov in rokov. Če imate idejo, jo izpeljemo. Če je še nimate, jo najdemo skupaj.</p>
+        </div>
+        <a href="#kontakt" class="btn-solid">Pošljite povpraševanje</a>
+      </div>
+      <img class="portrait" src="portret.jpg" width="1200" height="1500" alt="Portret fotografa Jana Uršiča">
+    </section>
+
+    <section class="block" aria-labelledby="h-kaj">
+      <h2 class="h-sec" id="h-kaj">Kaj fotografiram</h2>
+      <ul class="work">
+        <li><a href="../sport/"><img src="../sport/kriterij-tadeja-pogac-arja-2025/photos/cover.jpg" alt="" loading="lazy"><h3>Šport</h3><p>Tekme, ekipe in športniki, z vso energijo, ki sodi zraven.</p></a></li>
+        <li><a href="../dogodki/"><img src="../koncerti/uros-tjas-a-snemalna-turneja-velenje/photos/cover.jpg" alt="" loading="lazy"><h3>Dogodki, koncerti in zabave</h3><p>Od uradnega dela programa do trenutka, ko se zrahljajo kravate.</p></a></li>
+        <li><a href="../komercialno/"><img src="../komercialno/ats-unimog-u300/photos/cover.jpg" alt="" loading="lazy"><h3>Podjetja in blagovne znamke</h3><p>Oblačila, izdelki, trgovine, lokali in vozila. Na terenu ali v studiu Škljocarna, ki ga imava s kolegom.</p></a></li>
+      </ul>
+    </section>
+
+    <section class="block" aria-labelledby="h-potek">
+      <h2 class="h-sec" id="h-potek">Kako poteka sodelovanje</h2>
+      <ol class="steps">
+        <li><h3>Pišete mi.</h3><p>Poveste, kaj potrebujete, kje in do kdaj.</p></li>
+        <li><h3>Pripravimo načrt.</h3><p>Pomagam z idejo in moodboardom, lokacijo, modeli in seznamom kadrov.</p></li>
+        <li><h3>Fotografiram.</h3><p>Vi se posvetite svojemu delu, jaz svojemu.</p></li>
+        <li><h3>Izberete in prejmete.</h3><p>Fotografije izberete sami. Urejene vas počakajo v spletni galeriji, v polni ločljivosti in v različicah za splet in družbena omrežja.</p></li>
+      </ol>
+      <p class="note">Rok oddaje je odvisen od obsega projekta. Določimo ga vnaprej in se ga držim.</p>
+    </section>
+
+    <section class="clients" aria-labelledby="h-narocniki">
+      <div>
+        <h2 class="h-sec" id="h-narocniki">Fotografiral sem za</h2>
+        <ul id="clients">
+        <li><a href="../komercialno/lelosi-chicline/" data-img="../komercialno/lelosi-chicline/photos/cover.jpg">Lelosi</a></li>
+        <li><a href="../komercialno/mr-pet-btc/" data-img="../komercialno/mr-pet-btc/photos/cover.jpg">Mr. Pet</a></li>
+        <li><a href="../sport/clvw-44-calcit-kamnik-vs-vakifbank-istanbul/" data-img="../sport/clvw-44-calcit-kamnik-vs-vakifbank-istanbul/photos/cover.jpg">Calcit Volley</a></li>
+        <li><a href="../dogodki/narodne-nos-e-2025/" data-img="../dogodki/narodne-nos-e-2025/photos/cover.jpg">TIC Kamnik</a></li>
+        <li><a href="../dogodki/elektro-gorenjska/" data-img="../dogodki/elektro-gorenjska/photos/cover.jpg">Elektro Gorenjska</a></li>
+        <li><a href="../sport/derbi-olimpija-maribor/" data-img="../sport/derbi-olimpija-maribor/photos/cover.jpg">Great Agency</a></li>
+        </ul>
+      </div>
+      <div class="clients-photo" aria-hidden="true"><img id="clientPhoto" src="../komercialno/lelosi-chicline/photos/cover.jpg" alt=""></div>
+    </section>
+
+    <section class="contact" id="kontakt" aria-labelledby="h-kontakt">
+      <div>
+        <h2 class="h-sec" id="h-kontakt">Imate tekmo, dogodek ali projekt?</h2>
+        <p class="contact-lead">Napišite mi, kaj načrtujete, kje in kdaj. Ponudbo pripravim glede na projekt.</p>
+        <ul class="direct">
+          <li><span>E-pošta</span><a href="mailto:info@janursic.com">info@janursic.com</a></li>
+          <li><span>Instagram</span><a href="https://www.instagram.com/janursic/" target="_blank" rel="noopener">@janursic</a></li>
+        </ul>
+      </div>
+      <form id="form" name="povprasevanje" method="POST" data-netlify="true" netlify-honeypot="spletna-stran">
+        <input type="hidden" name="form-name" value="povprasevanje">
+        <p class="hp"><label for="f-hp">Pustite prazno</label><input id="f-hp" name="spletna-stran" tabindex="-1" autocomplete="off"></p>
+        <fieldset class="full">
+          <legend>Kaj potrebujete?</legend>
+          <div class="chips">
+            <label><input type="radio" id="v1" name="vrsta" value="Komercialno"><span>Komercialno</span></label>
+            <label><input type="radio" id="v2" name="vrsta" value="Dogodek"><span>Dogodek</span></label>
+            <label><input type="radio" id="v3" name="vrsta" value="Šport"><span>Šport</span></label>
+            <label><input type="radio" id="v4" name="vrsta" value="Koncert"><span>Koncert</span></label>
+            <label><input type="radio" id="v5" name="vrsta" value="Drugo"><span>Drugo</span></label>
+          </div>
+        </fieldset>
+        <div><label for="f-ime">Ime ali podjetje</label><input id="f-ime" name="ime" autocomplete="name" required></div>
+        <div><label for="f-mail">E-pošta</label><input id="f-mail" name="email" type="email" autocomplete="email" required></div>
+        <div class="full"><label for="f-kdaj">Kdaj in kje (če že veste)</label><input id="f-kdaj" name="kdaj-in-kje"></div>
+        <div class="full"><label for="f-msg">Sporočilo</label><textarea id="f-msg" name="sporocilo" required></textarea></div>
+        <div class="full send"><button class="btn-solid" type="submit">Pošljite povpraševanje</button><p>Vaše podatke uporabim samo za odgovor.</p></div>
+        <p class="full status" id="status" role="status"></p>
+      </form>
+    </section>
+
+  </div>
+</main>
+
+<footer class="footer"><span>© 2026 Jan Uršič Photography</span></footer>
+
+<script>
+  const ham = document.getElementById('hamburger'), menu = document.getElementById('mobileMenu');
+  const setMenu = open => { menu.classList.toggle('open', open); ham.classList.toggle('open', open); ham.setAttribute('aria-expanded', open); };
+  ham.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+  menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+
+  // Naročniki: ob prehodu z miško se pokaže fotografija iz galerije
+  const photo = document.getElementById('clientPhoto');
+  const links = [...document.querySelectorAll('#clients a')];
+  links[0].classList.add('on');
+  links.forEach(a => ['mouseenter', 'focus'].forEach(ev => a.addEventListener(ev, () => {
+    links.forEach(l => l.classList.toggle('on', l === a));
+    photo.src = a.dataset.img;
+  })));
+
+  // Obrazec: pošlje se na Netlify Forms brez odhoda s strani
+  const form = document.getElementById('form'), status = document.getElementById('status');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = form.querySelector('button');
+    btn.disabled = true;
+    status.textContent = '';
+    try {
+      const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(form)) });
+      if (!r.ok) throw new Error(r.status);
+      form.reset();
+      status.textContent = 'Hvala, sporočilo je poslano.';
+    } catch {
+      status.textContent = 'Sporočilo ni bilo poslano. Poskusite znova ali mi pišite na info@janursic.com.';
+    }
+    btn.disabled = false;
+  });
+</script>
+</body>
+</html>

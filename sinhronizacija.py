@@ -120,7 +120,8 @@ PROJECT_TEMPLATE = Template(r'''<!DOCTYPE html>
     <li><a href="../../koncerti/" class="cat-pill $active_kon">Koncerti</a></li>
   </ul>
 
-  <ul class="nav-socials" aria-label="Družbena omrežja">
+  <ul class="nav-socials" aria-label="O meni in družbena omrežja">
+    <li><a href="../../o-meni/" class="nav-about">O meni</a></li>
 $nav_socials
   </ul>
 
@@ -135,6 +136,7 @@ $nav_socials
     <li><a href="../../dogodki/" class="$active_dog">Dogodki</a></li>
     <li><a href="../../sport/" class="$active_spo">Šport</a></li>
     <li><a href="../../koncerti/" class="$active_kon">Koncerti</a></li>
+    <li class="mobile-about"><a href="../../o-meni/">O meni in kontakt</a></li>
   </ul>
   <div class="mobile-menu-socials">
 $mobile_socials
@@ -286,7 +288,8 @@ CATEGORY_TEMPLATE = Template(r'''<!DOCTYPE html>
     <li><a href="../koncerti/" class="cat-pill $active_kon">Koncerti</a></li>
   </ul>
 
-  <ul class="nav-socials" aria-label="Družbena omrežja">
+  <ul class="nav-socials" aria-label="O meni in družbena omrežja">
+    <li><a href="../o-meni/" class="nav-about">O meni</a></li>
 $nav_socials
   </ul>
 
@@ -301,6 +304,7 @@ $nav_socials
     <li><a href="../dogodki/" class="$active_dog">Dogodki</a></li>
     <li><a href="../sport/" class="$active_spo">Šport</a></li>
     <li><a href="../koncerti/" class="$active_kon">Koncerti</a></li>
+    <li class="mobile-about"><a href="../o-meni/">O meni in kontakt</a></li>
   </ul>
   <div class="mobile-menu-socials">
 $mobile_socials

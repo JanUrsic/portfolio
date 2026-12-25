@@ -311,6 +311,8 @@ Netlify MCP connector je povezan v Cowork. Orodja:
 
 - **Kronološki vrstni red (dec 2026):** kartice na kategorijskih straneh so razvrščene od najnovejše do najstarejše po datumu dogodka. Vsaka kartica ima `data-date="LLLL-MM-DD"` (iz EXIF DateTimeOriginal fotk). `objavi_web.py` nov projekt vstavi na pravo mesto; če polje Datum ostane prazno, ga izpolni iz EXIF-a (npr. "JUNIJ 2025"). Za ročno premikanje kartice popravi njen `data-date`.
 
+- **Stran O meni (dec 2026):** `o-meni/` (besedilo, portret, obrazec `povprasevanje` prek Netlify Forms). Gumb »O meni« je v menijih vseh strani in v predlogah `objavi_web.py` in `sinhronizacija.py`; slog je v `style.css` in posebej v `index.html`. Zaznava obrazcev mora biti v Netlify vklopljena.
+
 - **No Jekyll/Hugo/Astro:** static HTML je dovolj enostavno in bere se takoj. Build step samo doda friction.
 
 ---
