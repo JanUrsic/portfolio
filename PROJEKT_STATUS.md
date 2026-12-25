@@ -3,7 +3,7 @@
 **Namen tega dokumenta:** komplet handoff za vsako prihodnjo Claude sejo. Preberi tega preden karkoli delaš.
 
 **Ustvarjeno:** december 2026
-**Zadnja posodobitev:** 10. december 2026
+**Zadnja posodobitev:** 25. december 2026
 
 ---
 
@@ -21,7 +21,6 @@
 
 - **Ime:** Jan Uršič
 - **Poklic:** profesionalni fotograf (šport, komercialno, dogodki, koncerti)
-- **Email:** janursic.pkk@gmail.com
 - **GitHub:** JanUrsic
 - **OS:** macOS (Darwin 27.0.0, zsh)
 - **Tech comfort level:** osnoven — ni developer, raje vizualno ko tehnično. Terminal uporablja minimalno. Poskusi ohraniti workflow brez Terminala kjer je možno.
@@ -127,6 +126,13 @@
 7. Hard refresh brskalnik → stran je live
 
 **Zamenjava naslovnice obstoječega projekta (od 10. 12. 2026):** v istem vmesniku zavihek **"Zamenjaj naslovnico"** → kategorija → projekt → klik na fotko → "Objavi novo naslovnico". Skripta skopira izbrano `NN.jpg` v `photos/cover.jpg`, na kategorijski strani tej kartici posodobi samo `?v=` oznako slike (fotke so na Netlifyju v cache-u 1 leto, brez nove oznake bi obiskovalci videli staro naslovnico), nato commit + push. Projektnih `index.html` se ne dotika. Skriti projekti so v seznamu označeni "ni na strani".
+
+**Opis s Claudom (od 25. 12. 2026):** pri novem projektu Jan v polje **"Ozadje"** po domače pove, za koga in zakaj je fotografiral → "Napiši opis" → Claude predlaga opis, naslov, stranko in lokacijo (ali postavi eno vprašanje). Opis se lahko popravi ročno ali z navodilom ("krajše"). Že vpisanih polj ne prepiše brez klika "Uporabi". Nič se ne objavi samodejno.
+- Koda: `describe_project()` / `ask_claude()` v `objavi_web.py`, pravila pisanja v `DESCRIBE_RULES`. Kliče `claude -p` brez orodij, z Janovo prijavo (brez API ključa).
+- `claude` išče najprej med običajnimi namestitvami, nato v aplikaciji Claude (`~/Library/Application Support/Claude/claude-code/`). Prijava aplikacije tam NE velja, potrebna je enkratna `claude auth login`. Dokler je ni, vmesnik to pove, ročni vnos in objava pa delujeta.
+- Ozadje se ne shranjuje nikamor. Repo je javen, zato v `objavi_web.py`, ta dokument in druge datoteke ne piši zasebnih podatkov (tudi e-naslova ne). Dodatna zasebna pravila za opise so samo na Janovem Macu: `~/Documents/PORTFOLIO-nastavitve/pravila_opisov.txt`.
+- Interne datoteke na spletni strani vrnejo 404 (pravila v `netlify.toml`). Novo interno datoteko v repu dodaj še tja.
+- Novo polje **Stranka** se izpiše med podatki projekta. Brez opisa odstavka na strani ni.
 
 **Zapiranje:** Ctrl+C v Terminal okno ali Cmd+Q.
 

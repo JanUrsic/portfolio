@@ -43,6 +43,83 @@
     Cache-Control = "public, max-age=0, must-revalidate"
 
 # ───────────────────────────────────────────
+# INTERNE DATOTEKE — so v repu, na strani pa niso dostopne
+# (morajo biti pred pravilom "/*/")
+# ───────────────────────────────────────────
+
+[[redirects]]
+  from = "/PROJEKT_STATUS.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/projekt_status.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/COWORK_PROJECT_INSTRUCTIONS.txt"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/cowork_project_instructions.txt"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/commit_and_push.sh"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/objavi_web.py"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/sinhronizacija.py"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/struktura-landing-page.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/wireframe.html"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/wireframe"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/images/hero/README.txt"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/images/hero/readme.txt"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# ───────────────────────────────────────────
 # PRETTY URLs — /koncerti dela kot /koncerti/
 # ───────────────────────────────────────────
 

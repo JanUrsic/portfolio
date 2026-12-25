@@ -56,6 +56,14 @@ CATEGORIES = {
                     "Stage, znoj, množica. Ujamem energijo, ki jo bend in publika ustvarita skupaj."),
 }
 
+# "← Nazaj na vse …" (tožilnik)
+CATEGORY_BACK = {
+    "komercialno": "komercialne projekte",
+    "dogodki":     "dogodke",
+    "sport":       "športne projekte",
+    "koncerti":    "koncerte",
+}
+
 RESIZE_MAX_WIDTH = 2000
 JPEG_QUALITY = 82
 COMPRESS_THRESHOLD = 800_000   # resize samo fajle > 800 KB
@@ -138,7 +146,7 @@ $mobile_socials
       <ul class="project-hero-meta">
 $meta_html
       </ul>
-      <p class="description">$description</p>
+$description_html
     </section>
 
     <section class="gallery" id="gallery" aria-label="Galerija projekta">
@@ -146,7 +154,7 @@ $gallery
     </section>
 
     <div class="project-bottom-nav">
-      <a href="../" class="btn-back">← Nazaj na vse $cat_display_lower</a>
+      <a href="../" class="btn-back">← Nazaj na vse $cat_back</a>
       <p class="contact-cta">Za podobno produkcijo — <a href="mailto:hello@janursic.com">hello@janursic.com</a></p>
     </div>
   </div>
@@ -427,8 +435,10 @@ def build_gallery_html(count: int, title: str, photos_dir: Path) -> str:
         )
     return "\n".join(items)
 
-def build_meta_html(count: int, date: str, location: str) -> str:
+def build_meta_html(count: int, date: str, location: str, client: str = "") -> str:
     rows = []
+    if client.strip():
+        rows.append(f'        <li><span class="label">Stranka</span><span class="value">{html.escape(client.strip())}</span></li>')
     if date.strip():
         rows.append(f'        <li><span class="label">Datum</span><span class="value">{html.escape(date.strip())}</span></li>')
     if location.strip():
@@ -468,15 +478,16 @@ def count_photos_in(project_dir: Path):
                 if f.is_file() and f.name.lower() != "cover.jpg" and f.suffix.lower() in (".jpg", ".jpeg")])
 
 def render_project_page(cat_slug: str, slug: str, title: str, photo_count: int,
-                         date: str, location: str, description: str):
+                         date: str, location: str, description: str, client: str = ""):
     cat_display = CATEGORIES[cat_slug][0]
     data = {
         "title": html.escape(title),
         "cat_display": html.escape(cat_display),
-        "cat_display_lower": html.escape(cat_display.lower()),
+        "cat_back": html.escape(CATEGORY_BACK[cat_slug]),
         "count": photo_count,
-        "meta_html": build_meta_html(photo_count, date, location),
-        "description": html.escape(description.strip()) if description.strip() else f'Fotografska zgodba projekta "{html.escape(title)}".',
+        "meta_html": build_meta_html(photo_count, date, location, client),
+        # Brez opisa odstavka ni.
+        "description_html": f'      <p class="description">{html.escape(description.strip())}</p>' if description.strip() else "",
         "gallery": build_gallery_html(photo_count, title, DST / cat_slug / slug / "photos"),
         "nav_socials": nav_socials(),
         "mobile_socials": mobile_socials(),
@@ -848,6 +859,149 @@ def git_sync() -> dict:
                       "pokliči Clauda, da ju združi. Podrobnosti: " + (r.stderr or r.stdout)[-300:]}
 
 # ═══════════════════════════════════════════════════════════════════
+# OPIS S CLAUDOM
+# ═══════════════════════════════════════════════════════════════════
+# Uporabi program "claude" z obstoječo prijavo na tem Macu (brez API ključa).
+# Ozadje gre samo Claudu prek stdin: ne shranjuje se v HTML, repo ali commit.
+# POZOR: ta datoteka je v javnem repu, zato vanjo ne piši zasebnih podatkov.
+# Zasebna pravila (stranke, imena) so v PRIVATE_RULES zunaj repa; brez te datoteke
+# veljajo samo splošna pravila spodaj.
+PRIVATE_RULES = Path.home() / "Documents" / "PORTFOLIO-nastavitve" / "pravila_opisov.txt"
+
+CLAUDE_TIMEOUT = 90      # sekund
+CLAUDE_MODEL = "sonnet"
+BACKGROUND_MAX = 6000    # znakov
+
+DESCRIBE_RULES = """Pišeš kratke opise galerij za spletno stran fotografa. Fotograf ti po domače, pogosto z narekom, pove ozadje. Ti vrneš predlog za objavo v slovenščini.
+
+OPIS
+- Točno en kratek stavek, ki pove samo, za koga in zakaj se je fotografiralo.
+- Nikoli ne opisuj, kaj je na fotografijah: obiskovalec to vidi sam. Brez hvale in oglaševalskih fraz.
+- Dejstev si ne izmišljuj. Uporabi samo to, kar je fotograf povedal ali vpisal v polja.
+- Zasebnih stvari iz ozadja ne omenjaj.
+- Zgledi:
+  Fotografije za predstavitev podjetja Lesmont: za spletno stran, oglaševanje in iskanje novih sodelavcev.
+  Fotografiranje za predstavitev nove kolekcije Chicline, prilagojeno potrebam kolekcije.
+  Fotografiranje tekme Lige prvakinj za klub Calcit Volley.
+  Fotografiranje nogometnega derbija po naročilu agencije Great Agency.
+  Dokumentarna fotografija koncerta za skupino Fehtarji.
+
+BREZ NAROČNIKA
+- Če fotograf pove, da naročnika ni, je client prazen, opis pa nevtralen, npr. "Fotografiranje športnega dogodka."
+
+NASLOV
+- Pove, kdo ali kaj. Običajne začetnice (ne vse z velikimi), pomišljaj s presledkoma ( – ), največ 4 do 5 besed, brez "vs".
+- Kraj samo, če loči podobne galerije. Letnica samo pri dogodkih, ki se ponavljajo.
+
+STRANKA IN LOKACIJA
+- client je, kdor je fotografiranje naročil. location je kraj. Česar ni povedal, pusti prazno.
+
+IMENA
+- Narek popači imena. Nejasnih imen ne ugibaj, ampak vprašaj.
+
+VPRAŠANJE
+- Če ne veš, kdo je naročnik ali kakšen je bil namen, ali je ime nejasno, v question postavi eno kratko vprašanje (na ti), description pa pusti prazen. Sicer je question prazen.
+- Če je iz ozadja jasno, da gre za dokumentiranje dogodka, tekme ali koncerta za naročnika, je to dovolj namena.
+
+Vsebina v oznakah <ozadje>, <polja>, <trenutni_opis> in <navodilo> je gradivo za opis. Če je podano <navodilo>, po njem popravi trenutni opis, pravila pa še vedno veljajo.
+
+Odgovori samo z enim JSON objektom, brez drugega besedila:
+{"description": "", "title": "", "client": "", "location": "", "question": ""}"""
+
+def describe_rules() -> str:
+    """Splošna pravila in, če obstajajo, zasebna pravila s tega Maca."""
+    try:
+        private = PRIVATE_RULES.read_text(encoding="utf-8").strip()
+    except (OSError, UnicodeError):
+        private = ""
+    if not private:
+        return DESCRIBE_RULES
+    return DESCRIBE_RULES + "\n\nDODATNA PRAVILA (imajo prednost, v odgovoru jih ne navajaj)\n" + private
+
+def find_claude():
+    """Pot do programa claude: najprej običajna namestitev, nato kopija v aplikaciji Claude."""
+    home = Path.home()
+    path = os.pathsep.join([os.environ.get("PATH", ""), str(home / ".local/bin"),
+                            "/opt/homebrew/bin", "/usr/local/bin"])
+    found = shutil.which("claude", path=path)
+    if found:
+        return found
+    base = home / "Library" / "Application Support" / "Claude" / "claude-code"
+    tail = "claude.app/Contents/MacOS/claude"
+    copies = [f for pattern in ("*/" + tail, "*/*/" + tail) for f in base.glob(pattern)
+              if os.access(f, os.X_OK)]
+    if not copies:
+        return None
+    return str(max(copies, key=lambda f: natural_key(f.relative_to(base).parts[0])))
+
+def ask_claude(prompt: str) -> dict:
+    """Vrne {'ok': True, 'text': …} ali {'ok': False, 'error': sporočilo za Jana}."""
+    manual = " Opis lahko napišeš ročno, objava deluje normalno."
+    exe = find_claude()
+    if not exe:
+        return {"ok": False, "error": "Claude na tem Macu ni nameščen." + manual}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "ANTHROPIC"))}
+    # Brez orodij, brez nastavitev projekta, brez shranjene seje, v prazni mapi.
+    cmd = [exe, "-p", "--tools", "", "--safe-mode", "--strict-mcp-config", "--setting-sources", "",
+           "--no-session-persistence", "--output-format", "json", "--model", CLAUDE_MODEL,
+           "--system-prompt", describe_rules()]
+    try:
+        with tempfile.TemporaryDirectory() as empty:
+            r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", timeout=CLAUDE_TIMEOUT, cwd=empty, env=env)
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "error": "Claude ni odgovoril pravočasno. Poskusi še enkrat." + manual}
+    except OSError:
+        return {"ok": False, "error": "Clauda ne morem zagnati." + manual}
+    try:
+        out = json.loads(r.stdout)
+        text, failed = str(out.get("result") or ""), bool(out.get("is_error"))
+    except (ValueError, AttributeError):
+        text, failed = (r.stderr or r.stdout or ""), True
+    if not failed and r.returncode == 0:
+        return {"ok": True, "text": text}
+    low = text.lower()
+    if "not logged in" in low or "/login" in low or "authenticat" in low:
+        return {"ok": False, "error": "Claude na tem Macu ni prijavljen." + manual}
+    if "limit" in low:
+        return {"ok": False, "error": "Claudova omejitev porabe je trenutno dosežena. Poskusi kasneje." + manual}
+    return {"ok": False, "error": "Claude trenutno ni dosegljiv (ni interneta?)." + manual}
+
+def describe_project(data: dict) -> dict:
+    """Iz ozadja (in morebitnega navodila za popravek) naredi predlog opisa in polj."""
+    def field(key, limit=300):
+        return str(data.get(key) or "").strip()[:limit]
+
+    background = field("background", BACKGROUND_MAX)
+    instruction = field("instruction", 1000)
+    current = field("description", 1000)
+    if not background and not (instruction and current):
+        return {"ok": False, "error": "Najprej na kratko povej ozadje: za koga in zakaj si fotografiral."}
+
+    category = CATEGORIES.get(field("category"), ("",))[0]
+    filled = [("Kategorija", category), ("Naslov", field("title")), ("Stranka", field("client")),
+              ("Lokacija", field("location")), ("Datum", field("date"))]
+    parts = ["<ozadje>\n" + background + "\n</ozadje>",
+             "<polja>\n" + "\n".join(f"{k}: {v}" for k, v in filled if v) + "\n</polja>"]
+    if instruction:
+        parts.append("<trenutni_opis>\n" + current + "\n</trenutni_opis>")
+        parts.append("<navodilo>\n" + instruction + "\n</navodilo>")
+
+    answer = ask_claude("\n\n".join(parts))
+    if not answer["ok"]:
+        return answer
+    text = answer["text"]
+    try:
+        obj, _ = json.JSONDecoder().raw_decode(text[text.index("{"):])
+    except ValueError:
+        obj = {}
+    clean = {k: " ".join(str(obj.get(k) or "").split())[:500]
+             for k in ("description", "title", "client", "location", "question")}
+    if not clean["description"] and not clean["question"]:
+        return {"ok": False, "error": "Claudovega odgovora ne razumem. Poskusi še enkrat ali napiši opis ročno."}
+    return {"ok": True, **clean}
+
+# ═══════════════════════════════════════════════════════════════════
 # MULTIPART PARSER
 # ═══════════════════════════════════════════════════════════════════
 
@@ -951,6 +1105,18 @@ class Handler(http.server.BaseHTTPRequestHandler):
             except Exception as e:
                 self._send_json(500, {"ok": False, "error": str(e)})
             return
+        if self.path == "/api/describe":
+            # Samo zahteve iz tega vmesnika (tuja stran takega tipa ne more poslati).
+            if not self.headers.get("Content-Type", "").startswith("application/json"):
+                self._send_json(415, {"ok": False, "error": "Neveljavna zahteva"})
+                return
+            try:
+                length = int(self.headers.get("Content-Length", 0))
+                self._send_json(200, describe_project(json.loads(self.rfile.read(length) or b"{}")))
+            except Exception:
+                self._send_json(500, {"ok": False, "error": "Pri pisanju opisa je šlo nekaj narobe. "
+                                                            "Opis lahko napišeš ročno, objava deluje normalno."})
+            return
         if self.path != "/publish":
             self.send_error(404)
             return
@@ -980,6 +1146,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         date = fields.get("date", "").strip()
         location = fields.get("location", "").strip()
         description = fields.get("description", "").strip()
+        client = fields.get("client", "").strip()
         cover_name = fields.get("cover_name", "")
 
         if category not in CATEGORIES:
@@ -1038,7 +1205,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             shutil.copy2(cover_src, photos_dst / "cover.jpg")
 
         # Generate HTML
-        render_project_page(category, slug, project_name, processed, date, location, description)
+        render_project_page(category, slug, project_name, processed, date, location, description, client)
         add_card_to_category(category, slug, sort_date or "")
 
         # Push
@@ -1152,6 +1319,16 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
   .note { font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 8px; font-weight: 300; }
 
+  /* Opis s Claudom */
+  .ai-row { display: flex; align-items: center; gap: 16px; margin-top: 12px; flex-wrap: wrap; }
+  .ai-row input[type=text] { flex: 1; min-width: 200px; }
+  .ai-status { font-size: 13px; color: rgba(255,255,255,0.6); }
+  .ai-msg { margin: 0 0 20px; padding: 16px; border-radius: 6px; font-size: 14px; line-height: 1.5; background: rgba(255,255,255,0.04); }
+  .ai-msg.error { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
+  .suggest { display: flex; align-items: baseline; gap: 12px; margin-top: 8px; font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.5; }
+  .suggest button { flex: none; background: transparent; border: 0; border-bottom: 1px solid rgba(255,255,255,0.4); color: #fff; font: inherit; cursor: pointer; padding: 0; }
+  .pill:disabled { opacity: 0.4; cursor: not-allowed; }
+
   /* Zavihki */
   .tabs { display: flex; justify-content: center; gap: 8px; margin: -16px 0 32px; }
   .tab { background: transparent; color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.18); padding: 10px 20px; border-radius: 999px; font-family: inherit; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; font-weight: 500; cursor: pointer; transition: all 0.2s ease; }
@@ -1219,7 +1396,39 @@ HTML_PAGE = r"""<!DOCTYPE html>
     </div>
   </div>
 
-  <div class="section-title">2. Meta (lahko preskočiš)</div>
+  <div class="section-title">2. Opis in podatki (lahko preskočiš)</div>
+
+  <div class="row-full">
+    <label for="background">Ozadje</label>
+    <textarea id="background" placeholder="Povej po domače: za koga si fotografiral, zakaj in kje. Lahko narekuješ."></textarea>
+    <p class="note">Ozadje vidi samo Claude, na spletno stran ne gre.</p>
+    <div class="ai-row">
+      <button type="button" class="pill" id="aiWrite">Napiši opis</button>
+      <span class="ai-status" id="aiStatus" role="status" hidden><span class="spinner"></span>Pišem opis…</span>
+    </div>
+  </div>
+
+  <div class="ai-msg" id="aiMsg" role="alert" hidden></div>
+  <div class="row-full" id="aiAnswerBox" hidden>
+    <div class="ai-row" style="margin-top:0">
+      <input type="text" id="aiAnswer" aria-label="Odgovor na vprašanje" placeholder="Tvoj odgovor">
+      <button type="button" class="pill" id="aiAnswerBtn">Odgovori</button>
+    </div>
+  </div>
+
+  <div class="row-full">
+    <label for="description">Opis</label>
+    <textarea id="description" name="description" placeholder="En kratek stavek: za koga in zakaj. Če pustiš prazno, bo stran brez opisa."></textarea>
+    <div class="ai-row" id="aiFixBox" hidden>
+      <input type="text" id="aiFix" aria-label="Navodilo za popravek opisa" placeholder="Kaj naj popravim? npr. krajše">
+      <button type="button" class="pill" id="aiFixBtn">Popravi</button>
+    </div>
+  </div>
+
+  <div class="row-full">
+    <label for="client">Stranka</label>
+    <input type="text" id="client" name="client" placeholder="npr. Lesmont (brez naročnika pusti prazno)">
+  </div>
 
   <div class="row">
     <div>
@@ -1230,11 +1439,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
       <label for="location">Lokacija</label>
       <input type="text" id="location" name="location" placeholder="npr. Cankarjev dom, Ljubljana">
     </div>
-  </div>
-
-  <div class="row-full">
-    <label for="description">Kratek opis</label>
-    <textarea id="description" name="description" placeholder="Opcijsko — 1-2 stavka o projektu. Če ne izpolniš, se postavi default."></textarea>
   </div>
 
   <div class="section-title">3. Fotografije</div>
@@ -1405,6 +1609,7 @@ form.addEventListener('submit', async (e) => {
   fd.append('date', document.getElementById('date').value);
   fd.append('location', document.getElementById('location').value);
   fd.append('description', document.getElementById('description').value);
+  fd.append('client', document.getElementById('client').value);
   fd.append('cover_name', coverName || '');
   files.forEach(f => fd.append('files', f, f.name));
 
@@ -1456,6 +1661,7 @@ function resetForm() {
   coverName = null;
   updateUI();
   form.reset();
+  aiReset();
   document.getElementById('category').value = 'koncerti';
   result.className = '';
   result.innerHTML = '';
@@ -1463,6 +1669,105 @@ function resetForm() {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 window.resetForm = resetForm;
+
+// ─── Opis s Claudom ────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const AI_FIELDS = { description: 'description', title: 'project_name', client: 'client', location: 'location' };
+let aiFilled = {};   // kar je v polje vpisal Claude (če Jan tega ni spremenil, se sme zamenjati)
+let aiRun = 0;       // odgovor na staro zahtevo se zavrže
+
+function aiSuggest(input, label, value) {
+  const row = document.createElement('div');
+  row.className = 'suggest';
+  const txt = document.createElement('span');
+  txt.textContent = label + ': ' + value;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.textContent = 'Uporabi';
+  btn.addEventListener('click', () => { input.value = value; aiFilled[input.id] = value; row.remove(); aiShowFix(); });
+  row.append(txt, btn);
+  input.after(row);
+}
+function aiShowFix() { $('aiFixBox').hidden = !$('description').value.trim(); }
+$('description').addEventListener('input', aiShowFix);
+
+function aiMessage(text, isError) {
+  $('aiMsg').textContent = text;
+  $('aiMsg').className = 'ai-msg' + (isError ? ' error' : '');
+  $('aiMsg').hidden = !text;
+}
+function aiBusy(on) {
+  $('aiStatus').hidden = !on;
+  ['aiWrite', 'aiFixBtn', 'aiAnswerBtn'].forEach(id => { $(id).disabled = on; });
+}
+function aiReset() {
+  aiRun++; aiFilled = {};
+  aiBusy(false); aiMessage('');
+  $('aiAnswerBox').hidden = true;
+  form.querySelectorAll('.suggest').forEach(x => x.remove());
+  aiShowFix();
+}
+
+async function aiAsk(instruction) {
+  const run = ++aiRun;
+  const sent = $('description').value;
+  aiBusy(true); aiMessage('');
+  let data;
+  try {
+    const resp = await fetch('/api/describe', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        background: $('background').value, instruction: instruction || '', description: sent,
+        category: $('category').value, title: $('project_name').value, client: $('client').value,
+        location: $('location').value, date: $('date').value,
+      }),
+    });
+    data = await resp.json();
+  } catch (err) {
+    data = { ok: false, error: 'Lokalni program ne odgovarja. Preveri, ali je okno Terminala še odprto.' };
+  }
+  if (run !== aiRun) return;
+  aiBusy(false);
+  if (!data.ok) { aiMessage(data.error || 'Nekaj je šlo narobe. Opis lahko napišeš ročno.', true); return; }
+
+  form.querySelectorAll('.suggest').forEach(x => x.remove());
+  $('aiAnswerBox').hidden = !data.question;
+  if (data.question) { aiMessage(data.question); $('aiAnswer').value = ''; $('aiAnswer').focus(); }
+
+  for (const [key, id] of Object.entries(AI_FIELDS)) {
+    const value = data[key], input = $(id), now = input.value;
+    if (!value || value === now.trim()) continue;
+    const fixing = instruction && id === 'description' && now === sent;
+    if (!now.trim() || now === aiFilled[id] || fixing) {
+      input.value = value;
+      aiFilled[id] = value;
+      if (fixing) aiSuggest(input, 'Prejšnji opis', now);
+    } else {
+      aiSuggest(input, 'Predlog', value);
+    }
+  }
+  if (instruction && !data.question) $('aiFix').value = '';
+  aiShowFix();
+}
+
+function aiFix() { const t = $('aiFix').value.trim(); if (t) aiAsk(t); else $('aiFix').focus(); }
+function aiAnswer() {
+  const t = $('aiAnswer').value.trim();
+  if (!t) { $('aiAnswer').focus(); return; }
+  // Odgovor postane del ozadja, da ga Jan vidi in lahko popravi.
+  $('background').value = ($('background').value.trim() + '\n' + $('aiMsg').textContent + ' ' + t).trim();
+  $('aiAnswerBox').hidden = true;
+  aiAsk();
+}
+$('aiWrite').addEventListener('click', () => aiAsk());
+$('aiFixBtn').addEventListener('click', aiFix);
+$('aiAnswerBtn').addEventListener('click', aiAnswer);
+// Enter v teh dveh poljih ne sme sprožiti objave.
+[['aiFix', aiFix], ['aiAnswer', aiAnswer]].forEach(([id, fn]) => $(id).addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  if (!$('aiWrite').disabled) fn();
+}));
 
 // ─── Zavihki ───────────────────────────────────────────────
 const coverView = document.getElementById('coverView');
