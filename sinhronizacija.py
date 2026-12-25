@@ -145,6 +145,7 @@ $mobile_socials
   <div class="container">
 
     <header class="page-header">
+      <a href="../" class="back-top" aria-label="Nazaj: $cat_display"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>$cat_display</a>
       <h1 class="page-title">$title</h1>
     </header>
 

@@ -233,6 +233,23 @@ button { font-family: inherit; cursor: pointer; background: none; border: 0; col
 }
 .breadcrumb a:hover { color: #fff; }
 .breadcrumb .sep { margin: 0 8px; color: rgba(255,255,255,0.3); }
+/* Povezava nazaj na kategorijo, nad naslovom projekta */
+.back-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  margin: -10px 0 12px;
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: rgba(255,255,255,0.6);
+  transition: color 0.2s ease;
+}
+.back-top svg { transition: transform 0.25s ease; }
+.back-top:hover, .back-top:focus-visible { color: #fff; }
+.back-top:hover svg { transform: translateX(-4px); }
 .page-title {
   font-size: clamp(26px, 3vw, 44px);
   font-weight: 700;
