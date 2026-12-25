@@ -3,7 +3,9 @@
 
 [build]
   publish = "."
-  # Ni build commanda — static HTML
+  # Static HTML. Ukaz samo odstrani interne datoteke iz Netlifyjeve kopije, da se ne
+  # objavijo (v repu ostanejo). Pravila 404 spodaj so dodatna zaščita: ločijo velike črke.
+  command = "rm -f *.py *.sh *.md *.txt wireframe.html images/hero/README.txt"
 
 # ───────────────────────────────────────────
 # CACHE HEADERS — hitrejše nalaganje slik
