@@ -111,7 +111,10 @@ button { font-family: inherit; cursor: pointer; background: none; border: 0; col
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(0,0,0,0.4);
+  border: 1px solid rgba(255,255,255,0.3);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-radius: 50%;
   transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
@@ -124,7 +127,7 @@ button { font-family: inherit; cursor: pointer; background: none; border: 0; col
 .nav-socials svg {
   width: 15px;
   height: 15px;
-  fill: rgba(255,255,255,0.9);
+  fill: #fff;
   transition: fill 0.2s ease;
 }
 
@@ -137,7 +140,7 @@ button { font-family: inherit; cursor: pointer; background: none; border: 0; col
   letter-spacing: 2px;
   text-transform: uppercase;
   font-weight: 500;
-  color: rgba(255,255,255,0.85);
+  color: #fff;
   white-space: nowrap;
 }
 .nav-socials a.nav-about:hover,
