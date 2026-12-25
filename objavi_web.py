@@ -18,6 +18,7 @@ UI:
 from __future__ import annotations
 
 import html
+import http.client
 import http.server
 import json
 import os
@@ -32,6 +33,7 @@ import threading
 import time
 import unicodedata
 import urllib.parse
+import urllib.request
 import webbrowser
 from datetime import datetime
 from pathlib import Path
@@ -1068,6 +1070,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         url = urllib.parse.urlsplit(self.path)
+        if url.path == "/api/ping":
+            self._send_json(200, {"app": "objavi"})
+            return
         if url.path == "/api/projects":
             self._send_json(200, list_projects())
             return
@@ -1324,6 +1329,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
   .note { font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 8px; font-weight: 300; }
 
+  .offline { position: sticky; top: 12px; z-index: 10; margin-bottom: 40px; padding: 16px 20px; border-radius: 6px; font-size: 14px; line-height: 1.5; background: #2a1414; border: 1px solid rgba(239,68,68,0.5); color: #fca5a5; }
+
   /* Opis s Claudom */
   .ai-row { display: flex; align-items: center; gap: 16px; margin-top: 12px; flex-wrap: wrap; }
   .ai-row input[type=text] { flex: 1; min-width: 200px; }
@@ -1375,6 +1382,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
   <h1 id="hdrTitle">Objavi projekt</h1>
   <p id="hdrSub">Povleci fotke iz SSD-ja ali Finderja. Vse ostalo naredim jaz.</p>
 </header>
+
+<div class="offline" id="offline" role="alert" hidden><strong>Vmesnik ni zagnan.</strong> Na namizju dvoklikni »Objavi na spletno stran« in pusti okno Terminala odprto. Tega zavihka ne zapiraj: besedilo in izbrane fotke ostanejo, povezava pa se vrne sama.</div>
 
 <div class="tabs">
   <button type="button" class="tab active" data-view="publish">Nov projekt</button>
@@ -1525,6 +1534,29 @@ const progress = document.getElementById('progress');
 const progressText = document.getElementById('progressText');
 const result = document.getElementById('result');
 
+// ─── Ali lokalni program teče? ─────────────────────────────
+let online = true, pingFails = 0;
+const offlineBox = document.getElementById('offline');
+async function ping() {
+  let ok = false;
+  try {
+    const r = await fetch('/api/ping', { cache: 'no-store', signal: AbortSignal.timeout(4000) });
+    ok = r.ok && (await r.json()).app === 'objavi';
+  } catch (err) { /* ne teče */ }
+  pingFails = ok ? 0 : pingFails + 1;
+  if (ok) online = true; else if (pingFails >= 2) online = false;
+  offlineBox.hidden = online;
+  if (online && $('aiMsg').textContent.startsWith('Vmesnik ni zagnan')) aiMessage('');
+}
+(async function watch() { await ping(); setTimeout(watch, 2000); })();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) ping(); });
+// Prekinjena povezava: brskalnikovo "Failed to fetch" Janu ne pove ničesar.
+function netErr(err) {
+  if (!(err instanceof TypeError)) return err.message;
+  ping();
+  return 'Povezava z lokalnim programom se je prekinila. Preden poskusiš znova, preveri, ali se je sprememba že pojavila na spletni strani.';
+}
+
 function naturalCompare(a, b) {
   return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
 }
@@ -1601,6 +1633,7 @@ window.addEventListener('drop', (e) => e.preventDefault());
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (files.length === 0) return;
+  if (!online) { offlineBox.scrollIntoView({ block: 'center' }); return; }
 
   result.className = '';
   result.innerHTML = '';
@@ -1656,7 +1689,7 @@ form.addEventListener('submit', async (e) => {
   } catch (err) {
     progress.classList.remove('show');
     result.className = 'error';
-    result.innerHTML = `<strong>❌ Napaka:</strong> ${err.message}`;
+    result.innerHTML = `<strong>❌ Napaka:</strong> ${netErr(err)}`;
     submitBtn.disabled = false;
   }
 });
@@ -1729,7 +1762,8 @@ async function aiAsk(instruction) {
     });
     data = await resp.json();
   } catch (err) {
-    data = { ok: false, error: 'Lokalni program ne odgovarja. Preveri, ali je okno Terminala še odprto.' };
+    data = { ok: false, error: 'Vmesnik ni zagnan. Na namizju dvoklikni »Objavi na spletno stran« in nato poskusi znova. Besedilo in fotke ostanejo tu.' };
+    ping();
   }
   if (run !== aiRun) return;
   aiBusy(false);
@@ -1891,6 +1925,7 @@ function updatePick() {
 
 coverBtn.addEventListener('click', async () => {
   if (!pick) return;
+  if (!online) { offlineBox.scrollIntoView({ block: 'center' }); return; }
   coverBtn.disabled = true;
   coverResult.className = ''; coverResult.innerHTML = '';
   coverProgress.classList.add('show');
@@ -1923,7 +1958,7 @@ coverBtn.addEventListener('click', async () => {
   } catch (err) {
     coverProgress.classList.remove('show');
     coverResult.className = 'error';
-    coverResult.innerHTML = `<strong>❌ Napaka:</strong> ${esc(err.message)}`;
+    coverResult.innerHTML = `<strong>❌ Napaka:</strong> ${esc(netErr(err))}`;
     coverBtn.disabled = false;
   }
 });
@@ -1938,11 +1973,28 @@ coverBtn.addEventListener('click', async () => {
 
 def port_is_free(port: int) -> bool:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        # Sicer je port po ustavitvi še nekaj časa "zaseden" in bi vmesnik dobil drug
+        # naslov, že odprt zavihek pa se ne bi mogel spet povezati.
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             s.bind(("127.0.0.1", port))
             return True
         except OSError:
             return False
+
+def running_url():
+    """Naslov vmesnika, če že teče (drugi dvoklik), sicer None."""
+    for p in range(PORT, PORT + 20):
+        if port_is_free(p):
+            continue
+        url = f"http://localhost:{p}/"
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{p}/api/ping", timeout=2) as r:
+                if json.loads(r.read(200)).get("app") == "objavi":
+                    return url
+        except (OSError, ValueError, AttributeError, http.client.HTTPException):
+            pass
+    return None
 
 def find_free_port(start: int = PORT, limit: int = 20) -> int:
     for p in range(start, start + limit):
@@ -1959,6 +2011,13 @@ def main():
         print(f"\n❌ Ne najdem {DST}")
         print("   Postavi se v PORTFOLIO mapo in zaženi ponovno.")
         sys.exit(1)
+
+    running = running_url()
+    if running:
+        print("\n✅ Vmesnik že teče, odpiram ga v brskalniku: " + running)
+        print("   To okno lahko zapreš. Drugo okno Terminala pusti odprto.\n")
+        webbrowser.open(running)
+        return
 
     port = find_free_port(PORT)
     url = f"http://localhost:{port}/"
