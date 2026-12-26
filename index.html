@@ -224,6 +224,7 @@
   }
   .mobile-menu-socials svg { width: 18px; height: 18px; fill: #fff; }
   .nav { background: none; }
+  .cat-pill { display: inline-block; }
   .hamburger { width: 44px; height: 44px; margin-right: -8px; }
   .hamburger span { left: 10px; right: 10px; }
   .hamburger span:nth-child(1) { top: 15px; } .hamburger span:nth-child(2) { top: 21px; } .hamburger span:nth-child(3) { top: 27px; }
@@ -412,7 +413,7 @@
 
   // ============ FOTOGRAFIJE ============
   // [galerija, naslov]. Vrstni red = številka datoteke: LEZECE[0] je w1.jpg, POKONCNE[0] je t1.jpg.
-  // *-hitro.jpg je mreža zamegljenih sličic za hitro gibanje (mesto 0 je prazno).
+  // *-zaloga.jpg je mreža zamegljenih sličic za hitro gibanje (mesto 0 je prazno).
   const POT = '';
   const LEZECE = [
   ["sport/ach-volley-vs-tours-vb", "ACH Volley – Tours VB"],
@@ -450,6 +451,104 @@
   ["sport/clvw-44-calcit-kamnik-vs-vakifbank-istanbul", "Calcit Volley – VakıfBank"],
   ["koncerti/uros-tjasa-cerklje-na-gorenjskem", "Uroš & Tjaša – Cerklje na Gorenjskem"],
   ["dogodki/animabit-zakljuc-ni-nastop", "Animabit – zaključni nastop"],
+  ["komercialno/lesmont", "Lesmont"],
+  ["sport/uec-slovenija", "UEC Slovenija"],
+  ["sport/uec-slovenija", "UEC Slovenija"],
+  ["sport/kriterij-tadeja-pogacarja-2026", "Kriterij Tadeja Pogačarja 2026"],
+  ["sport/kriterij-tadeja-pogacarja-2026", "Kriterij Tadeja Pogačarja 2026"],
+  ["sport/kriterij-tadeja-pogacarja-2026", "Kriterij Tadeja Pogačarja 2026"],
+  ["sport/eventing-dolenja-vas", "Eventing Dolenja vas"],
+  ["sport/eventing-dolenja-vas", "Eventing Dolenja vas"],
+  ["sport/derbi-olimpija-maribor", "Derbi Olimpija – Maribor"],
+  ["sport/derbi-olimpija-maribor", "Derbi Olimpija – Maribor"],
+  ["sport/derbi-olimpija-maribor", "Derbi Olimpija – Maribor"],
+  ["sport/ach-volley-vs-tours-vb", "ACH Volley – Tours VB"],
+  ["sport/ach-volley-vs-tours-vb", "ACH Volley – Tours VB"],
+  ["sport/kriterij-tadeja-pogac-arja-2025", "Kriterij Tadeja Pogačarja 2025"],
+  ["sport/kriterij-tadeja-pogac-arja-2025", "Kriterij Tadeja Pogačarja 2025"],
+  ["sport/calcit-kamnik-vs-fc-porto", "Calcit Volley – FC Porto"],
+  ["sport/calcit-kamnik-vs-fc-porto", "Calcit Volley – FC Porto"],
+  ["sport/calcit-kamnik-vs-fc-porto", "Calcit Volley – FC Porto"],
+  ["sport/clvw-44-calcit-kamnik-vs-vakifbank-istanbul", "Calcit Volley – VakıfBank"],
+  ["sport/clvw-37-calcit-kamnik-vs-numia-vero-volley-milano", "Calcit Volley – Vero Volley Milano"],
+  ["sport/clvw-37-calcit-kamnik-vs-numia-vero-volley-milano", "Calcit Volley – Vero Volley Milano"],
+  ["koncerti/uros-tjasa-kamnik", "Uroš & Tjaša – Kamnik"],
+  ["koncerti/uros-tjasa-kamnik", "Uroš & Tjaša – Kamnik"],
+  ["koncerti/uros-tjasa-kamnik", "Uroš & Tjaša – Kamnik"],
+  ["koncerti/uros-tjasa-kamnik", "Uroš & Tjaša – Kamnik"],
+  ["koncerti/uros-tjasa-kamnik", "Uroš & Tjaša – Kamnik"],
+  ["koncerti/uros-tjasa-cerklje-na-gorenjskem", "Uroš & Tjaša – Cerklje na Gorenjskem"],
+  ["koncerti/uros-tjasa-cerklje-na-gorenjskem", "Uroš & Tjaša – Cerklje na Gorenjskem"],
+  ["koncerti/uros-tjasa-cerklje-na-gorenjskem", "Uroš & Tjaša – Cerklje na Gorenjskem"],
+  ["koncerti/uros-tjas-a-snemalna-turneja-krs-ko", "Uroš & Tjaša – Krško"],
+  ["koncerti/uros-tjas-a-snemalna-turneja-krs-ko", "Uroš & Tjaša – Krško"],
+  ["koncerti/uros-tjas-a-snemalna-turneja-krs-ko", "Uroš & Tjaša – Krško"],
+  ["koncerti/uros-tjas-a-snemalna-turneja-krs-ko", "Uroš & Tjaša – Krško"],
+  ["koncerti/uros-tjas-a-snemalna-turneja-maribor", "Uroš & Tjaša – Maribor"],
+  ["koncerti/uros-tjas-a-snemalna-turneja-maribor", "Uroš & Tjaša – Maribor"],
+  ["koncerti/uros-tjas-a-snemalna-turneja-maribor", "Uroš & Tjaša – Maribor"],
+  ["koncerti/uros-tjas-a-snemalna-turneja-domz-ale", "Uroš & Tjaša – Domžale"],
+  ["koncerti/uros-tjas-a-snemalna-turneja-domz-ale", "Uroš & Tjaša – Domžale"],
+  ["koncerti/uros-tjas-a-snemalna-turneja-domz-ale", "Uroš & Tjaša – Domžale"],
+  ["koncerti/uros-tjas-a-snemalna-turneja-velenje", "Uroš & Tjaša – Velenje"],
+  ["koncerti/uros-tjas-a-snemalna-turneja-velenje", "Uroš & Tjaša – Velenje"],
+  ["koncerti/fehtarji-turneja-zan-ga-dej-celje", "Fehtarji – Zan'ga dej"],
+  ["koncerti/fehtarji-turneja-zan-ga-dej-celje", "Fehtarji – Zan'ga dej"],
+  ["koncerti/fehtarji-turneja-zan-ga-dej-celje", "Fehtarji – Zan'ga dej"],
+  ["koncerti/fehtarji-turneja-zan-ga-dej-celje", "Fehtarji – Zan'ga dej"],
+  ["dogodki/calcit-sport-novoletna-zabav", "Calcit sport – novoletna zabava"],
+  ["dogodki/win-association", "WIN Association"],
+  ["dogodki/win-association", "WIN Association"],
+  ["dogodki/sop-70-let", "SOP 70 let"],
+  ["dogodki/sop-70-let", "SOP 70 let"],
+  ["dogodki/pgd-kamniska-bistrica", "PGD Kamniška Bistrica"],
+  ["dogodki/pgd-kamniska-bistrica", "PGD Kamniška Bistrica"],
+  ["dogodki/kul-petek", "Kul petek"],
+  ["dogodki/kul-petek", "Kul petek"],
+  ["dogodki/elektro-gorenjska", "Elektro Gorenjska"],
+  ["dogodki/elektro-gorenjska", "Elektro Gorenjska"],
+  ["dogodki/luci-pravljicne-sutne", "Luči pravljične Šutne"],
+  ["dogodki/when-football-meets-business-nk-olimpija", "When Football Meets Business"],
+  ["dogodki/druzinski-dan-nk-olimpija", "Družinski dan – NK Olimpija"],
+  ["dogodki/narodne-nos-e-2025", "Narodne noše 2025"],
+  ["dogodki/narodne-nos-e-2025", "Narodne noše 2025"],
+  ["dogodki/pgd-kamnikska-bistrica", "PGD Kamniška Bistrica"],
+  ["dogodki/pgd-kamnikska-bistrica", "PGD Kamniška Bistrica"],
+  ["dogodki/kul-petek-2025", "KUL petek 2025"],
+  ["dogodki/pohod-ob-reki-2025", "Pohod ob reki 2025"],
+  ["dogodki/animabit-zakljuc-ni-nastop", "Animabit – zaključni nastop"],
+  ["dogodki/animabit-zakljuc-ni-nastop", "Animabit – zaključni nastop"],
+  ["dogodki/ir-image-dogodek-za-poslovne-partnerje", "IR Image – dogodek za partnerje"],
+  ["dogodki/ir-image-dogodek-za-poslovne-partnerje", "IR Image – dogodek za partnerje"],
+  ["dogodki/naj-s-portnik-obc-ine-kamnik-2025", "Naj športnik občine Kamnik 2025"],
+  ["dogodki/naj-s-portnik-obc-ine-kamnik-2025", "Naj športnik občine Kamnik 2025"],
+  ["komercialno/cubu", "CUBU"],
+  ["komercialno/cubu", "CUBU"],
+  ["komercialno/cubu", "CUBU"],
+  ["komercialno/cubu", "CUBU"],
+  ["komercialno/mr-pet-btc", "Mr. Pet"],
+  ["komercialno/mr-pet-btc", "Mr. Pet"],
+  ["komercialno/mr-pet-btc", "Mr. Pet"],
+  ["komercialno/mr-pet", "Mr. Pet"],
+  ["komercialno/mr-pet", "Mr. Pet"],
+  ["komercialno/mr-pet", "Mr. Pet"],
+  ["komercialno/ats-unimog-u5000", "ATS-Unimog U5000"],
+  ["komercialno/ats-unimog-u5000", "ATS-Unimog U5000"],
+  ["komercialno/ats-unimog-u5000", "ATS-Unimog U5000"],
+  ["komercialno/ats-unimog-u5000", "ATS-Unimog U5000"],
+  ["komercialno/lelosi-chicline", "Lelosi – Chicline kolekcija"],
+  ["komercialno/lelosi-chicline", "Lelosi – Chicline kolekcija"],
+  ["komercialno/lelosi-chicline", "Lelosi – Chicline kolekcija"],
+  ["komercialno/lelosi-chicline", "Lelosi – Chicline kolekcija"],
+  ["komercialno/lelosi-chicline", "Lelosi – Chicline kolekcija"],
+  ["komercialno/cotman", "Cotman"],
+  ["komercialno/cotman", "Cotman"],
+  ["komercialno/cotman", "Cotman"],
+  ["komercialno/ats-unimog-u300", "ATS – Unimog U300"],
+  ["komercialno/ats-unimog-u300", "ATS – Unimog U300"],
+  ["komercialno/ats-unimog-u300", "ATS – Unimog U300"],
+  ["komercialno/ats-unimog-u300", "ATS – Unimog U300"],
+  ["komercialno/lesmont", "Lesmont"],
   ["komercialno/lesmont", "Lesmont"]
 ];
   const POKONCNE = [
@@ -476,6 +575,63 @@
   ["sport/derbi-olimpija-maribor", "Derbi Olimpija – Maribor"],
   ["koncerti/uros-tjas-a-snemalna-turneja-krs-ko", "Uroš & Tjaša – Krško"],
   ["dogodki/pgd-kamniska-bistrica", "PGD Kamniška Bistrica"],
+  ["komercialno/ats-unimog-u300", "ATS – Unimog U300"],
+  ["sport/uec-slovenija", "UEC Slovenija"],
+  ["sport/eventing-dolenja-vas", "Eventing Dolenja vas"],
+  ["sport/derbi-olimpija-maribor", "Derbi Olimpija – Maribor"],
+  ["sport/kriterij-tadeja-pogac-arja-2025", "Kriterij Tadeja Pogačarja 2025"],
+  ["sport/kriterij-tadeja-pogac-arja-2025", "Kriterij Tadeja Pogačarja 2025"],
+  ["sport/kriterij-tadeja-pogac-arja-2025", "Kriterij Tadeja Pogačarja 2025"],
+  ["sport/ach-volley-vs-tours-vb", "ACH Volley – Tours VB"],
+  ["sport/ach-volley-vs-tours-vb", "ACH Volley – Tours VB"],
+  ["sport/calcit-kamnik-vs-fc-porto", "Calcit Volley – FC Porto"],
+  ["sport/clvw-44-calcit-kamnik-vs-vakifbank-istanbul", "Calcit Volley – VakıfBank"],
+  ["sport/clvw-37-calcit-kamnik-vs-numia-vero-volley-milano", "Calcit Volley – Vero Volley Milano"],
+  ["sport/calcit-kamnik-vs-fc-porto", "Calcit Volley – FC Porto"],
+  ["koncerti/uros-tjasa-kamnik", "Uroš & Tjaša – Kamnik"],
+  ["koncerti/uros-tjasa-kamnik", "Uroš & Tjaša – Kamnik"],
+  ["koncerti/uros-tjasa-kamnik", "Uroš & Tjaša – Kamnik"],
+  ["koncerti/uros-tjasa-cerklje-na-gorenjskem", "Uroš & Tjaša – Cerklje na Gorenjskem"],
+  ["koncerti/uros-tjasa-cerklje-na-gorenjskem", "Uroš & Tjaša – Cerklje na Gorenjskem"],
+  ["koncerti/uros-tjasa-cerklje-na-gorenjskem", "Uroš & Tjaša – Cerklje na Gorenjskem"],
+  ["koncerti/uros-tjas-a-snemalna-turneja-krs-ko", "Uroš & Tjaša – Krško"],
+  ["koncerti/uros-tjas-a-snemalna-turneja-krs-ko", "Uroš & Tjaša – Krško"],
+  ["koncerti/uros-tjas-a-snemalna-turneja-krs-ko", "Uroš & Tjaša – Krško"],
+  ["koncerti/uros-tjas-a-snemalna-turneja-maribor", "Uroš & Tjaša – Maribor"],
+  ["koncerti/uros-tjas-a-snemalna-turneja-maribor", "Uroš & Tjaša – Maribor"],
+  ["koncerti/uros-tjas-a-snemalna-turneja-domz-ale", "Uroš & Tjaša – Domžale"],
+  ["koncerti/uros-tjas-a-snemalna-turneja-domz-ale", "Uroš & Tjaša – Domžale"],
+  ["koncerti/uros-tjas-a-snemalna-turneja-velenje", "Uroš & Tjaša – Velenje"],
+  ["koncerti/uros-tjas-a-snemalna-turneja-velenje", "Uroš & Tjaša – Velenje"],
+  ["koncerti/fehtarji-turneja-zan-ga-dej-celje", "Fehtarji – Zan'ga dej"],
+  ["dogodki/pgd-kamniska-bistrica", "PGD Kamniška Bistrica"],
+  ["dogodki/narodne-nos-e-2025", "Narodne noše 2025"],
+  ["dogodki/calcit-sport-novoletna-zabav", "Calcit sport – novoletna zabava"],
+  ["dogodki/win-association", "WIN Association"],
+  ["dogodki/sop-70-let", "SOP 70 let"],
+  ["dogodki/pgd-kamniska-bistrica", "PGD Kamniška Bistrica"],
+  ["dogodki/kul-petek", "Kul petek"],
+  ["dogodki/elektro-gorenjska", "Elektro Gorenjska"],
+  ["dogodki/when-football-meets-business-nk-olimpija", "When Football Meets Business"],
+  ["dogodki/pgd-kamnikska-bistrica", "PGD Kamniška Bistrica"],
+  ["dogodki/animabit-zakljuc-ni-nastop", "Animabit – zaključni nastop"],
+  ["dogodki/ir-image-dogodek-za-poslovne-partnerje", "IR Image – dogodek za partnerje"],
+  ["dogodki/naj-s-portnik-obc-ine-kamnik-2025", "Naj športnik občine Kamnik 2025"],
+  ["dogodki/naj-s-portnik-obc-ine-kamnik-2025", "Naj športnik občine Kamnik 2025"],
+  ["dogodki/pohod-ob-reki-2025", "Pohod ob reki 2025"],
+  ["dogodki/kul-petek-2025", "KUL petek 2025"],
+  ["komercialno/ats-unimog-u5000", "ATS-Unimog U5000"],
+  ["komercialno/lelosi-chicline", "Lelosi – Chicline kolekcija"],
+  ["komercialno/lelosi-chicline", "Lelosi – Chicline kolekcija"],
+  ["komercialno/lelosi-chicline", "Lelosi – Chicline kolekcija"],
+  ["komercialno/lelosi-chicline", "Lelosi – Chicline kolekcija"],
+  ["komercialno/lelosi-chicline", "Lelosi – Chicline kolekcija"],
+  ["komercialno/cotman", "Cotman"],
+  ["komercialno/mr-pet-btc", "Mr. Pet"],
+  ["komercialno/mr-pet", "Mr. Pet"],
+  ["komercialno/mr-pet", "Mr. Pet"],
+  ["komercialno/lesmont", "Lesmont"],
+  ["komercialno/lesmont", "Lesmont"],
   ["komercialno/ats-unimog-u300", "ATS – Unimog U300"]
 ];
   const IME = { sport: 'Šport', koncerti: 'Koncerti', dogodki: 'Dogodki', komercialno: 'Komercialno' };
@@ -488,16 +644,23 @@
   let p = 0, stanje = 'uvod', skok = null, zadnji = 0, raf = 0;
   const ulov = [];
 
-  // Naključen vrstni red ob vsakem obisku, kategorije se izmenjujejo. Prva je ena od izbranih,
-  // kjer motiv pusti prostor besedilu.
-  const PRVE = { w: [5, 24, 26, 30], t: [2, 9, 17, 18] };
-  function premesaj() {
-    const po = {}; seznam.forEach((f, i) => (po[f[0].split('/')[0]] ||= []).push(i + 1));
-    const kup = Object.values(po).map(l => l.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]));
+  // Ob vsakem obisku se iz zaloge izžreba nov izbor: enako fotografij na kategorijo, vsakič
+  // čim več različnih galerij, kategorije se izmenjujejo. Prva ima prostor za besedilo.
+  const NA_KATEGORIJO = { w: 9, t: 6 };
+  const PRVE = { w: [5, 24, 26, 30, 37, 64, 75, 130], t: [2, 9, 17, 18, 31, 37, 41, 45, 58] };
+  const mesaj = l => l.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
+  function izzrebaj() {
+    const prva = mesaj(PRVE[crka])[0], n = NA_KATEGORIJO[crka];
+    const kup = Object.keys(IME).map(kat => {
+      const galerije = {};
+      mesaj(seznam.map((f, i) => i + 1).filter(i => seznam[i - 1][0].startsWith(kat + '/') && i !== prva)).forEach(i => (galerije[seznam[i - 1][0]] ||= []).push(i));
+      const po = mesaj(Object.values(galerije)), izbor = [];
+      for (let j = 0; izbor.length < n; j++) izbor.push(...po.map(g => g[j]).filter(Boolean));
+      return izbor.slice(0, seznam[prva - 1][0].startsWith(kat + '/') ? n - 1 : n);
+    });
     vrsta = [];
-    for (let i = 0; i < kup[0].length; i++) { let krog = kup.map(l => l[i]).sort(() => Math.random() - .5); vrsta.push(...krog); }
-    const prva = PRVE[crka][Math.random() * PRVE[crka].length | 0];
-    vrsta = [prva, ...vrsta.filter(i => i !== prva)];
+    for (let j = 0; j < n; j++) vrsta.push(...mesaj(kup.map(l => l[j]).filter(Boolean)));
+    vrsta.unshift(prva);
   }
   const slika = i => ostre[i] ||= Object.assign(new Image(), { onload: budi, src: `images/naslovnica/${crka}${i}.jpg` });
   const kateri = k => vrsta[((k % vrsta.length) + vrsta.length) % vrsta.length];
@@ -505,8 +668,8 @@
   function izberi() {
     const po = innerHeight > innerWidth; if (po === pokonci) return false;
     pokonci = po; crka = po ? 't' : 'w'; seznam = po ? POKONCNE : LEZECE; ostre = {};
-    premesaj(); slika(vrsta[0]);
-    hitro = Object.assign(new Image(), { onload: budi, src: `images/naslovnica/${crka}-hitro.jpg` });
+    izzrebaj(); slika(vrsta[0]);
+    hitro = Object.assign(new Image(), { onload: budi, src: `images/naslovnica/${crka}-zaloga.jpg` });
     return true;
   }
 
@@ -518,7 +681,7 @@
     if (X >= W || X <= -W) return;
     const i = kateri(k), I = slika(i), ok = I.complete && I.naturalWidth;
     if (hitro.naturalWidth && !(ok && ostrina >= 1)) {
-      const st = pokonci ? 5 : 6, sw = pokonci ? 200 : 360, sh = pokonci ? 300 : 240;
+      const st = 12, sw = pokonci ? 100 : 180, sh = pokonci ? 150 : 120;
       nalozi(hitro, i % st * sw + 1, (i / st | 0) * sh + 1, sw - 2, sh - 2, X, 1);
     }
     if (ok && ostrina > 0) nalozi(I, 0, 0, I.naturalWidth, I.naturalHeight, X, ostrina);
@@ -552,7 +715,7 @@
   // ============ LOVLJENJE ============
   function izpisi(k) {
     const i = kateri(k), f = seznam[i - 1];
-    $('naslov').textContent = IME[f[0].split('/')[0]];
+    oznaci(f[0].split('/')[0]); $('naslov').textContent = IME[f[0].split('/')[0]];
     $('opis').textContent = f[1];
     $('li').href = POT + f[0] + '/';
     $('zadetek').classList.remove('noter'); void $('zadetek').offsetWidth; $('zadetek').classList.add('noter');
@@ -568,6 +731,8 @@
     [...el.children].forEach(li => +li.dataset.k === k ? li.firstChild.setAttribute('aria-current', 'true') : li.firstChild.removeAttribute('aria-current'));
     el.hidden = ulov.length < 2;
   }
+  // kategorija ujete fotografije je v zgornjem meniju bela, kot na straneh kategorij
+  const oznaci = kat => document.querySelectorAll('.cat-pill').forEach(a => a.classList.toggle('active', !!kat && a.textContent.trim() === IME[kat]));
   function pojdi(k) { p = k; skok = null; stanje = 'ujeto'; pokazi(k); budi(); }
   function pokazi(k) {
     T.classList.add('ujeto'); T.classList.remove('prvic');
@@ -576,7 +741,7 @@
   function sprozi() {
     if (skok) return;
     if (stanje === 'ujeto') { // spusti in lovi naprej
-      T.classList.remove('ujeto'); $('zadetek').hidden = true; $('lovi').hidden = false; $('napis').textContent = 'Sprožite'; mere();
+      oznaci(); T.classList.remove('ujeto'); $('zadetek').hidden = true; $('lovi').hidden = false; $('napis').textContent = 'Sprožite'; mere();
       [...$('ulov').children].forEach(li => li.firstChild.removeAttribute('aria-current'));
       if (MIR) { p = Math.round(p) + 1; stanje = 'uvod'; } else { stanje = 'teče'; p += .1; zadnji = 0; }
       budi(); return;
@@ -610,7 +775,7 @@
     platno.width = W * d; platno.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
     if (izberi() && stanje !== 'uvod') { // obrat telefona: druge fotografije, zato začni znova
       p = 0; skok = null; stanje = 'uvod'; ulov.length = 0; $('ulov').replaceChildren();
-      T.classList.remove('ujeto'); $('zadetek').hidden = $('lovi').hidden = true; $('uvod').hidden = false; $('napis').textContent = 'Sprožite';
+      oznaci(); T.classList.remove('ujeto'); $('zadetek').hidden = $('lovi').hidden = true; $('uvod').hidden = false; $('napis').textContent = 'Sprožite';
     }
     mere(); budi();
   }
