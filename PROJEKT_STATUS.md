@@ -31,7 +31,7 @@
 
 ```
 ~/Documents/PORTFOLIO/                 ← GIT REPO + SPLETNI VIR
-├── index.html                          ← home (hero horizontalni carousel, 4 kategorije)
+├── index.html                          ← home »Ujemi« (fotke tečejo, obiskovalec jih ujame s sprožilcem; od 26. 12. 2026)
 ├── style.css                           ← vsi CSS
 ├── netlify.toml                        ← Netlify config (cache headers, security)
 ├── sinhronizacija.py                   ← CLI skripta (stara, še deluje)
@@ -142,7 +142,7 @@
 
 - **Frontend:** vanilla HTML + CSS + JavaScript (no framework)
 - **Fonti:** Inter (Google Fonts)
-- **Hero carousel:** horizontalni scroll-snap, wheel-to-horizontal, keyboard arrows
+- **Domov (»Ujemi«, od 26. 12. 2026):** canvas v `index.html`, slike v `images/naslovnica/`. Seznama LEZECE (w1–w36) in POKONCNE (t1–t24) povezujeta sliko z galerijo; številka datoteke = mesto v seznamu + 1. `*-hitro.jpg` je mreža zamegljenih sličic v istem vrstnem redu. Ob zamenjavi slike uporabi novo ime (cache 1 leto). Ob izbrisu galerije popravi oba seznama. `images/hero/` domača stran ne uporablja več.
 - **Project gallery:** CSS masonry (column-count), lightbox z ← → ESC navigacijo
 - **Backend (local only):** Python 3 stdlib (http.server, socketserver) — no pip deps
 - **Image processing:** macOS native `sips` (no ImageMagick dependency)
@@ -189,7 +189,7 @@
 
 | Kategorija | Status | Stvari |
 |------------|--------|--------|
-| **Domov** | ✅ Live | 4 hero fotke, horizontalni carousel |
+| **Domov** | ✅ Live | »Ujemi«, izbor 60 fotk iz galerij |
 | **Komercialno** | 🟡 Delno | 1 pravi projekt (Lelosi:Chicline, 25 fotk) + 0 placeholderjev. Potrebuje več projektov. |
 | **Dogodki** | ✅ Full | 6 projektov: Naj športnik Kamnik (17), Animabit (12), IR Image (26), KUL petek (22), Narodne noše (33), Pohod ob reki (37). Vsi live. |
 | **Šport** | 🔴 Prazen | Samo hero slika. Brez projektov. |
