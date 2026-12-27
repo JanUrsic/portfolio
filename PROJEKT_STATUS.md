@@ -3,7 +3,7 @@
 **Namen tega dokumenta:** komplet handoff za vsako prihodnjo Claude sejo. Preberi tega preden karkoli delaš.
 
 **Ustvarjeno:** december 2026
-**Zadnja posodobitev:** 25. december 2026
+**Zadnja posodobitev:** 27. december 2026
 
 ---
 
@@ -143,7 +143,11 @@
 - **Frontend:** vanilla HTML + CSS + JavaScript (no framework)
 - **Fonti:** Inter (Google Fonts)
 - **Domov (»Ujemi«, od 26. 12. 2026):** canvas v `index.html`, slike v `images/naslovnica/`. Ob vsakem obisku se izžreba nov izbor (9 ležečih oz. 6 pokončnih na kategorijo) iz zaloge: seznama LEZECE (w*.jpg) in POKONCNE (t*.jpg) povezujeta sliko z galerijo; številka datoteke = mesto v seznamu + 1, nove dodajaj na konec. `*-zaloga.jpg` je mreža zamegljenih sličic v istem vrstnem redu. Ob zamenjavi slike uporabi novo ime (cache 1 leto). Ob izbrisu galerije popravi oba seznama. `images/hero/` domača stran ne uporablja več.
-- **Project gallery:** CSS masonry (column-count), lightbox z ← → ESC navigacijo
+- **Project gallery:** CSS masonry (column-count) ali »Zgodba« (gallery.js), povečava v site.js
+- **site.js (od 27. 12. 2026):** skupna skripta vseh kategorij in galerij (meni, povečava s potegom prsta in gumbom nazaj, naslednja galerija). Naloži se ZA gallery.js. Popravek v tej datoteki velja za vse podstrani, vanje ne piši več skript. Naslovnica in O meni imata svojo.
+- **Manjše fotke:** `srcset` kaže na Netlify Image CDN (`/.netlify/images?url=…&w=…`), ki sam naredi WebP v pravi velikosti; v repu so samo izvirne fotke. Obseg se šteje v prenos podatkov. Lokalno teh naslovov ni, zato site.js naloži izvirno fotko. V predlogah: `srcset_attrs()`.
+- **Naslednja galerija:** site.js jo ob drsenju prebere s strani kategorije (vrstni red kartic), zato je ni treba vpisovati.
+- **404.html, favicon.svg, apple-touch-icon.png** so v korenu. Predogled povezav (og:image) ima vsaka stran, slika je naslovnica galerije.
 - **Backend (local only):** Python 3 stdlib (http.server, socketserver) — no pip deps
 - **Image processing:** macOS native `sips` (no ImageMagick dependency)
 - **Hosting:** Netlify (povezan z GitHub repo-m)
@@ -247,8 +251,8 @@ Za **globalno spremembo** vseh socials hkrati: uredi template v `objavi_web.py` 
 - [x] **Custom domena** — janursic.com povezana z Netlify 2026-12-10
 - [ ] **Launch email / socials post** strankam in sledilcem
 - [ ] **About stran** — zdaj ni je, samo 4 kategorije + home
-- [ ] **Favicon** — mala ikona za browser tab
-- [ ] **Open Graph meta** — kako stran izgleda ko se share-a na Facebook/Instagram
+- [x] **Favicon** — mala ikona za browser tab
+- [x] **Open Graph meta** — kako stran izgleda ko se share-a na Facebook/Instagram
 - [ ] **Preveri mobile UX** — testiraj na dejanskem telefonu, ne samo browser emulatorju
 
 ### Nice-to-have za kasneje:
@@ -311,7 +315,7 @@ Netlify MCP connector je povezan v Cowork. Orodja:
 
 - **Kronološki vrstni red (dec 2026):** kartice na kategorijskih straneh so razvrščene od najnovejše do najstarejše po datumu dogodka. Vsaka kartica ima `data-date="LLLL-MM-DD"` (iz EXIF DateTimeOriginal fotk). `objavi_web.py` nov projekt vstavi na pravo mesto; če polje Datum ostane prazno, ga izpolni iz EXIF-a (npr. "JUNIJ 2025"). Za ročno premikanje kartice popravi njen `data-date`.
 
-- **Stran O meni (dec 2026):** `o-meni/` (besedilo, portret, obrazec `povprasevanje` prek Netlify Forms). Gumb »O meni« je v menijih vseh strani in v predlogah `objavi_web.py` in `sinhronizacija.py`; slog je v `style.css` in posebej v `index.html`. Zaznava obrazcev mora biti v Netlify vklopljena.
+- **Stran O meni (dec 2026):** `o-meni/` (besedilo, portret, obrazec `povprasevanje` prek Netlify Forms). Gumb »O meni in kontakt« je v menijih vseh strani in v predlogah `objavi_web.py` in `sinhronizacija.py`; slog je v `style.css` in posebej v `index.html`. Zaznava obrazcev mora biti v Netlify vklopljena.
 
 - **No Jekyll/Hugo/Astro:** static HTML je dovolj enostavno in bere se takoj. Build step samo doda friction.
 

@@ -100,6 +100,14 @@ PROJECT_TEMPLATE = Template(r'''<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="$title — projekt Jana Uršiča.">
 <title>$title — Jan Uršič Photography</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="$title">
+<meta property="og:description" content="$og_description">
+<meta property="og:url" content="https://janursic.com/$cat_slug/$slug/">
+<meta property="og:image" content="https://janursic.com/.netlify/images?url=/$cat_slug/$slug/photos/cover.jpg&amp;w=1200&amp;q=75&amp;fm=jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -119,7 +127,7 @@ PROJECT_TEMPLATE = Template(r'''<!DOCTYPE html>
     <li><a href="../../koncerti/" class="cat-pill $active_kon">Koncerti</a></li>
   </ul>
   <ul class="nav-socials" aria-label="O meni in družbena omrežja">
-    <li><a href="../../o-meni/" class="nav-about">O meni</a></li>
+    <li><a href="../../o-meni/" class="nav-about">O meni in kontakt</a></li>
 $nav_socials
   </ul>
   <button class="hamburger" id="hamburger" aria-label="Meni" aria-expanded="false">
@@ -158,10 +166,19 @@ $description_html
 $gallery
     </section>
 
-    <div class="project-bottom-nav">
-      <a href="../" class="btn-back">← Nazaj na vse $cat_back</a>
-      <p class="contact-cta">Za podobno produkcijo — <a href="mailto:info@janursic.com">info@janursic.com</a></p>
-    </div>
+    <section class="project-end">
+      <div class="cta">
+        <h2>Imate tekmo, dogodek ali projekt?</h2>
+        <a href="../../o-meni/#kontakt" class="btn-solid">Pošljite povpraševanje</a>
+        <p>ali pišite na <a href="mailto:info@janursic.com">info@janursic.com</a></p>
+        <a href="../" class="btn-back">← Nazaj na vse $cat_back</a>
+      </div>
+      <a class="next-project" id="nextProject" href="../" hidden>
+        <span class="next-photo"><img alt=""></span>
+        <span class="next-label">Naslednja galerija</span>
+        <span class="next-title"></span>
+      </a>
+    </section>
   </div>
 
   <footer class="footer">
@@ -170,7 +187,7 @@ $gallery
   </footer>
 </main>
 
-<div class="lightbox" id="lightbox" aria-hidden="true">
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Povečana fotografija" aria-hidden="true">
   <button class="lightbox-close" id="lightboxClose" aria-label="Zapri">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M18 6L6 18M6 6l12 12"/></svg>
   </button>
@@ -185,66 +202,7 @@ $gallery
 </div>
 
 <script src="../../gallery.js"></script>
-<script>
-  const hamburger = document.getElementById('hamburger');
-  const mobileMenu = document.getElementById('mobileMenu');
-  hamburger.addEventListener('click', () => {
-    const open = mobileMenu.classList.toggle('open');
-    hamburger.classList.toggle('open', open);
-    hamburger.setAttribute('aria-expanded', open);
-    document.body.style.overflow = open ? 'hidden' : '';
-  });
-  mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
-    mobileMenu.classList.remove('open');
-    hamburger.classList.remove('open');
-    hamburger.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
-  }));
-
-  const nav = document.getElementById('nav');
-  window.addEventListener('scroll', () => {
-    nav.classList.toggle('solid', window.scrollY > 40);
-  }, { passive: true });
-
-  const lightbox = document.getElementById('lightbox');
-  const lightboxImg = document.getElementById('lightboxImg');
-  const lightboxCounter = document.getElementById('lightboxCounter');
-  const galleryItems = Array.from(document.querySelectorAll('.gallery-item'));
-  let currentImg = 0;
-
-  function updateLightbox() {
-    const img = galleryItems[currentImg].querySelector('img');
-    lightboxImg.src = img.dataset.full || img.src;
-    lightboxImg.alt = img.alt;
-    lightboxCounter.textContent = (currentImg + 1) + ' / ' + galleryItems.length;
-  }
-  function openLightbox(idx) {
-    currentImg = idx;
-    updateLightbox();
-    lightbox.classList.add('open');
-    lightbox.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-  }
-  function closeLightbox() {
-    lightbox.classList.remove('open');
-    lightbox.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
-  }
-  function nextImg() { currentImg = (currentImg + 1) % galleryItems.length; updateLightbox(); }
-  function prevImg() { currentImg = (currentImg - 1 + galleryItems.length) % galleryItems.length; updateLightbox(); }
-
-  galleryItems.forEach((item, i) => item.addEventListener('click', () => openLightbox(i)));
-  document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
-  document.getElementById('lightboxPrev').addEventListener('click', (e) => { e.stopPropagation(); prevImg(); });
-  document.getElementById('lightboxNext').addEventListener('click', (e) => { e.stopPropagation(); nextImg(); });
-  lightbox.addEventListener('click', (e) => { if (e.target === lightbox || e.target === lightboxImg) closeLightbox(); });
-  document.addEventListener('keydown', (e) => {
-    if (!lightbox.classList.contains('open')) return;
-    if (e.key === 'Escape') closeLightbox();
-    else if (e.key === 'ArrowRight') nextImg();
-    else if (e.key === 'ArrowLeft') prevImg();
-  });
-</script>
+<script src="../../site.js"></script>
 
 </body>
 </html>
@@ -261,6 +219,14 @@ CATEGORY_TEMPLATE = Template(r'''<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="$cat_display — projekti Jana Uršiča.">
 <title>$cat_display — Jan Uršič Photography</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="$cat_display — Jan Uršič Photography">
+<meta property="og:description" content="Fotografije: $cat_display_lower. Jan Uršič, fotograf iz okolice Kamnika.">
+<meta property="og:url" content="https://janursic.com/$cat_slug/">
+<meta property="og:image" content="https://janursic.com/.netlify/images?url=/images/naslovnica/pas-$cat_slug.jpg&amp;w=1200&amp;q=75&amp;fm=jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -280,7 +246,7 @@ CATEGORY_TEMPLATE = Template(r'''<!DOCTYPE html>
     <li><a href="../koncerti/" class="cat-pill $active_kon">Koncerti</a></li>
   </ul>
   <ul class="nav-socials" aria-label="O meni in družbena omrežja">
-    <li><a href="../o-meni/" class="nav-about">O meni</a></li>
+    <li><a href="../o-meni/" class="nav-about">O meni in kontakt</a></li>
 $nav_socials
   </ul>
   <button class="hamburger" id="hamburger" aria-label="Meni" aria-expanded="false">
@@ -308,6 +274,11 @@ $mobile_socials
     <section class="projects" aria-label="Projekti — $cat_display_lower">
 $cards
     </section>
+
+    <section class="cta" aria-labelledby="h-cta">
+      <h2 id="h-cta">Imate tekmo, dogodek ali projekt?</h2>
+      <a href="../o-meni/#kontakt" class="btn-solid">Pošljite povpraševanje</a>
+    </section>
   </div>
 
   <footer class="footer">
@@ -316,34 +287,7 @@ $cards
   </footer>
 </main>
 
-<script>
-  const hamburger = document.getElementById('hamburger');
-  const mobileMenu = document.getElementById('mobileMenu');
-  hamburger.addEventListener('click', () => {
-    const open = mobileMenu.classList.toggle('open');
-    hamburger.classList.toggle('open', open);
-    hamburger.setAttribute('aria-expanded', open);
-    document.body.style.overflow = open ? 'hidden' : '';
-  });
-  mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
-    mobileMenu.classList.remove('open');
-    hamburger.classList.remove('open');
-    hamburger.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
-  }));
-
-  const nav = document.getElementById('nav');
-  window.addEventListener('scroll', () => {
-    nav.classList.toggle('solid', window.scrollY > 40);
-  }, { passive: true });
-
-  const obs = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (e.isIntersecting) { e.target.classList.add('in-view'); obs.unobserve(e.target); }
-    });
-  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
-  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
-</script>
+<script src="../site.js"></script>
 
 </body>
 </html>
@@ -430,12 +374,31 @@ def photo_size_attrs(path: Path) -> str:
         pass
     return ""
 
+# Manjše različice fotk naredi Netlify sam (/.netlify/images), v repu so samo izvirne.
+IMAGE_WIDTHS = (480, 800, 1200, 1600)
+
+def srcset_attrs(site_path: str, file: Path, sizes: str, version: str = "") -> str:
+    """' srcset="…" sizes="…"': brskalnik izbere najmanjšo fotko, ki je za zaslon dovolj velika."""
+    m = re.search(r'width="(\d+)"', photo_size_attrs(file))
+    if not m:
+        return ""
+    width = int(m.group(1))
+    url = f"/{site_path}" + (f"%3Fv%3D{version}" if version else "")
+    parts = [f"/.netlify/images?url={url}&amp;w={w}&amp;q=82 {w}w" for w in IMAGE_WIDTHS if w < width]
+    parts.append(f"/{site_path}" + (f"?v={version}" if version else "") + f" {width}w")
+    return f' srcset="{", ".join(parts)}" sizes="{sizes}"'
+
+GALLERY_SIZES = "(max-width: 639px) 100vw, 50vw"
+COVER_SIZES = "(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 33vw"
+
 def build_gallery_html(count: int, title: str, photos_dir: Path) -> str:
+    base = photos_dir.relative_to(DST).as_posix()
     safe_title = html.escape(title)
     items = []
     for i in range(1, count + 1):
         pad = f"{i:02d}"
-        size = photo_size_attrs(photos_dir / f"{pad}.jpg")
+        file = photos_dir / f"{pad}.jpg"
+        size = photo_size_attrs(file) + srcset_attrs(f"{base}/{pad}.jpg", file, GALLERY_SIZES)
         items.append(
             f'      <div class="gallery-item"><img src="photos/{pad}.jpg" '
             f'data-full="photos/{pad}.jpg" alt="{safe_title} — kader {pad}"{size} loading="lazy"></div>'
@@ -489,6 +452,9 @@ def render_project_page(cat_slug: str, slug: str, title: str, photo_count: int,
     cat_display = CATEGORIES[cat_slug][0]
     data = {
         "title": html.escape(title),
+        "cat_slug": cat_slug,
+        "slug": slug,
+        "og_description": html.escape(description.strip() or "Fotografije Jana Uršiča."),
         "cat_display": html.escape(cat_display),
         "cat_back": html.escape(CATEGORY_BACK[cat_slug]),
         "count": photo_count,
@@ -613,12 +579,19 @@ def cover_version() -> str:
     za 1 leto, zato brez nove oznake obiskovalci še dolgo vidijo staro naslovnico."""
     return datetime.now().strftime("%Y%m%d%H%M%S")
 
-def build_card_html(slug: str, title: str, date: str, sort_date: str = "") -> str:
+def cover_img(cat_slug: str, slug: str, safe_title: str) -> str:
+    """<img> naslovnice na kartici, z manjšimi različicami in svežo oznako."""
+    v = cover_version()
+    path = f"{cat_slug}/{slug}/photos/cover.jpg"
+    return (f'<img src="{slug}/photos/cover.jpg?v={v}" alt="{safe_title}"'
+            f'{srcset_attrs(path, DST / path, COVER_SIZES, v)} loading="lazy">')
+
+def build_card_html(cat_slug: str, slug: str, title: str, date: str, sort_date: str = "") -> str:
     safe_title = html.escape(title)
     date_attr = f' data-date="{sort_date}"' if sort_date else ""
     return f'''      <a href="{slug}/" class="project-card reveal"{date_attr}>
         <div class="project-cover">
-          <img src="{slug}/photos/cover.jpg?v={cover_version()}" alt="{safe_title}" loading="lazy">
+          {cover_img(cat_slug, slug, safe_title)}
         </div>
         <div class="project-info">
           <h2 class="project-title">{safe_title}</h2>
@@ -641,7 +614,7 @@ def add_card_to_category(cat_slug: str, slug: str, sort_date: str = ""):
     sort_date = (sort_date or project_sort_date(proj_dir)
                  or date_from_text(html.unescape(date))
                  or datetime.now().strftime("%Y-%m-%d"))
-    card = build_card_html(slug, title, date, sort_date)
+    card = build_card_html(cat_slug, slug, title, date, sort_date)
 
     if not page.is_file():
         render_category_page(cat_slug)
@@ -698,7 +671,7 @@ def render_category_page(cat_slug: str):
         safe_title = html.escape(title)
         cards.append(f'''      <a href="{slug}/" class="project-card reveal" data-date="{sort_date}">
         <div class="project-cover">
-          <img src="{slug}/photos/cover.jpg" alt="{safe_title}" loading="lazy">
+          {cover_img(cat_slug, slug, safe_title)}
         </div>
         <div class="project-info">
           <h2 class="project-title">{safe_title}</h2>
@@ -709,6 +682,7 @@ def render_category_page(cat_slug: str):
     data = {
         "cat_display": html.escape(cat_display),
         "cat_display_lower": html.escape(cat_display.lower()),
+        "cat_slug": cat_slug,
         "cat_subtitle": html.escape(cat_subtitle),
         "cards": "\n\n".join(cards) if cards else '      <p style="color:rgba(255,255,255,0.4);padding:40px 0;">Projekti kmalu...</p>',
         "nav_socials": nav_socials(),
@@ -799,10 +773,10 @@ def set_cover(category: str, slug: str, photo: str) -> dict:
     on_page = False
     if page.is_file():
         content = page.read_text(encoding="utf-8")
-        pattern = re.compile(r'src="' + re.escape(slug) + r'/photos/cover\.jpg(?:\?v=[0-9]+)?"')
+        pattern = re.compile(r'<img src="' + re.escape(slug) + r'/photos/cover\.jpg(?:\?v=[0-9]+)?" alt="([^"]*)"[^>]*>')
         if pattern.search(content):
             on_page = True
-            content = pattern.sub(f'src="{slug}/photos/cover.jpg?v={cover_version()}"', content)
+            content = pattern.sub(lambda m: cover_img(category, slug, m.group(1)), content)
             page.write_text(content, encoding="utf-8")
 
     title = extract_title_from_html(d / "index.html") or slug
