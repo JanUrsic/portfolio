@@ -31,7 +31,7 @@
 
 ```
 ~/Documents/PORTFOLIO/                 ← GIT REPO + SPLETNI VIR
-├── index.html                          ← home »Ujemi« (fotke tečejo, obiskovalec jih ujame s sprožilcem; od 26. 12. 2026)
+├── index.html                          ← home: karusel štirih kategorij, fotke na slajdu se same menjajo (od 31. 12. 2026)
 ├── style.css                           ← vsi CSS
 ├── netlify.toml                        ← Netlify config (cache headers, security)
 ├── sinhronizacija.py                   ← CLI skripta (stara, še deluje)
@@ -142,7 +142,7 @@
 
 - **Frontend:** vanilla HTML + CSS + JavaScript (no framework)
 - **Fonti:** Inter (Google Fonts)
-- **Domov (»Ujemi«, od 26. 12. 2026):** canvas v `index.html`, slike v `images/naslovnica/`. Ob vsakem obisku se izžreba nov izbor (9 ležečih oz. 6 pokončnih na kategorijo) iz zaloge: seznama LEZECE (w*.jpg) in POKONCNE (t*.jpg) povezujeta sliko z galerijo; številka datoteke = mesto v seznamu + 1, nove dodajaj na konec. `*-zaloga.jpg` je mreža zamegljenih sličic v istem vrstnem redu. Ob zamenjavi slike uporabi novo ime (cache 1 leto). Ob izbrisu galerije popravi oba seznama. `images/hero/` domača stran ne uporablja več.
+- **Domov (karusel, od 31. 12. 2026):** štirje slajdi (Komercialno, Dogodki, Šport, Koncerti). Prva fotka slajda je `images/hero/<kategorija>.jpg` (ozadje v CSS), ostale tri so iz galerij in so naštete v seznamu FOTKE v `index.html` (w = ležeča, t = pokončna), menjava na 5 s, manjše različice dela Netlify Image CDN. Ob izbrisu galerije popravi seznam FOTKE. Prejšnja naslovnica »Ujemi« je v commitu 7c2e895; njene slike v `images/naslovnica/` stran ne uporablja več, razen `deli.jpg` (slika za predogled povezav), ki mora ostati.
 - **Project gallery:** CSS masonry (column-count) ali »Zgodba« (gallery.js), povečava v site.js
 - **site.js (od 27. 12. 2026):** skupna skripta vseh kategorij in galerij (meni, povečava s potegom prsta in gumbom nazaj, naslednja galerija). Naloži se ZA gallery.js. Popravek v tej datoteki velja za vse podstrani, vanje ne piši več skript. Naslovnica in O meni imata svojo.
 - **Manjše fotke:** `srcset` kaže na Netlify Image CDN (`/.netlify/images?url=…&w=…`), ki sam naredi WebP v pravi velikosti; v repu so samo izvirne fotke. Obseg se šteje v prenos podatkov. Lokalno teh naslovov ni, zato site.js naloži izvirno fotko. V predlogah: `srcset_attrs()`.
@@ -193,7 +193,7 @@
 
 | Kategorija | Status | Stvari |
 |------------|--------|--------|
-| **Domov** | ✅ Live | »Ujemi«, zaloga 215 fotk iz vseh galerij |
+| **Domov** | ✅ Live | Karusel štirih kategorij z menjavo fotk |
 | **Komercialno** | 🟡 Delno | 1 pravi projekt (Lelosi:Chicline, 25 fotk) + 0 placeholderjev. Potrebuje več projektov. |
 | **Dogodki** | ✅ Full | 6 projektov: Naj športnik Kamnik (17), Animabit (12), IR Image (26), KUL petek (22), Narodne noše (33), Pohod ob reki (37). Vsi live. |
 | **Šport** | 🔴 Prazen | Samo hero slika. Brez projektov. |

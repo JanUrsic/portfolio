@@ -16,14 +16,30 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
+  /* ==========================================================
+     RESET & BASE — single-viewport, no vertical scroll
+     ========================================================== */
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100vh; height: 100svh; overflow: hidden; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
-  body { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; background: #0a0a0a; color: #fff; line-height: 1.5; -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+  html, body {
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    background: #0a0a0a;
+    color: #fff;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
   a { color: inherit; text-decoration: none; }
-  button { font: inherit; cursor: pointer; background: none; border: 0; color: inherit; -webkit-tap-highlight-color: transparent; }
-  :focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 6px; }
-  [hidden] { display: none !important; }
+  img { max-width: 100%; display: block; }
+  button { font-family: inherit; cursor: pointer; background: none; border: 0; color: inherit; }
 
   /* ==========================================================
      NAVIGATION — logo + category pills + socials
@@ -138,7 +154,7 @@
   }
   .nav-socials a.nav-about:hover,
   .nav-socials a.nav-about.active { background: #fff; border-color: #fff; color: #0a0a0a; }
-
+  .mobile-menu-cats .mobile-about { margin-top: 14px; }
   .mobile-menu-cats .mobile-about a { font-size: 15px; letter-spacing: 3px; text-transform: uppercase; font-weight: 500; color: rgba(255,255,255,0.75); }
   @media (max-width: 1100px) {
     .nav-socials a.nav-about { padding: 0 14px; font-size: 10px; letter-spacing: 1.5px; }
@@ -195,7 +211,7 @@
     flex-direction: column;
     gap: 22px;
   }
-  .mobile-menu-cats a {
+  .mobile-menu-cats button {
     font-size: 22px;
     letter-spacing: 4px;
     text-transform: uppercase;
@@ -205,8 +221,8 @@
     border-bottom: 1px solid transparent;
     transition: border-color 0.2s ease;
   }
-  .mobile-menu-cats a.active,
-  .mobile-menu-cats a:hover { border-bottom-color: #fff; }
+  .mobile-menu-cats button.active,
+  .mobile-menu-cats button:hover { border-bottom-color: #fff; }
   .mobile-menu-socials {
     display: flex;
     gap: 16px;
@@ -225,8 +241,7 @@
     justify-content: center;
   }
   .mobile-menu-socials svg { width: 18px; height: 18px; fill: #fff; }
-  .nav { background: none; }
-  .cat-pill { display: inline-block; }
+
   .hamburger { width: 44px; height: 44px; margin-right: -8px; }
   .hamburger span { left: 10px; right: 10px; }
   .hamburger span:nth-child(1) { top: 15px; } .hamburger span:nth-child(2) { top: 21px; } .hamburger span:nth-child(3) { top: 27px; }
@@ -234,112 +249,293 @@
   .mobile-menu { visibility: hidden; transition: transform .4s cubic-bezier(.22,1,.36,1), visibility 0s .4s; }
   .mobile-menu.open { visibility: visible; transition: transform .4s cubic-bezier(.22,1,.36,1); }
 
-  /* ISKALO */
-  #platno { position: fixed; inset: 0; width: 100%; height: 100%; cursor: pointer; }
-  .senca { position: fixed; inset: 0; pointer-events: none; background: linear-gradient(rgba(0,0,0,.5), transparent 22%, transparent 45%, rgba(0,0,0,.72)), radial-gradient(ellipse 60% 75% at 0 100%, rgba(0,0,0,.6), transparent); }
-  .okvir { position: fixed; inset: 96px 36px 36px; pointer-events: none; transition: inset .35s cubic-bezier(.2,1.4,.4,1), opacity .3s; }
-  .okvir i { position: absolute; width: 34px; height: 34px; border: solid #fff; border-width: 2px 0 0 2px; }
-  .okvir i:nth-child(2) { right: 0; transform: rotate(90deg); }
-  .okvir i:nth-child(3) { right: 0; bottom: 0; transform: rotate(180deg); }
-  .okvir i:nth-child(4) { bottom: 0; transform: rotate(270deg); }
-  .ujeto .okvir { inset: 108px 54px 54px; }
-  .zaklop { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 20; }
-
-  .besedilo { position: fixed; left: 72px; bottom: 74px; width: min(58vw, 820px); z-index: 10; }
-  h1, .besedilo h2 { font-size: clamp(42px, 6.2vw, 104px); font-weight: 700; letter-spacing: -.035em; line-height: .97; text-wrap: balance; }
-  .besedilo p { font-size: clamp(16px, 1.35vw, 20px); line-height: 1.45; margin: 18px 0 24px; max-width: 31em; text-wrap: balance; }
-  .vrsta { display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: center; }
-  .gumb { display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; border-radius: 999px; background: #fff; color: #0a0a0a; font-size: 16px; font-weight: 600; white-space: nowrap; transition: transform .2s; }
-  .gumb:hover { transform: translateY(-2px); }
-  .gumb:active { transform: scale(.97); }
-  .tih { min-height: 44px; font-size: 15px; font-weight: 500; text-decoration: underline; text-underline-offset: 5px; }
-  .noter > * { animation: noter .5s cubic-bezier(.16,1,.3,1) both; }
-  .noter > :nth-child(2) { animation-delay: .07s; } .noter > :nth-child(3) { animation-delay: .14s; }
-  @keyframes noter { from { opacity: 0; transform: translateY(18px); } }
-
-  .sprozilec { position: fixed; right: 72px; bottom: 66px; width: 112px; z-index: 10; display: grid; justify-items: center; gap: 8px; font-size: 16px; font-weight: 600; white-space: nowrap; }
-  .sprozilec span { width: 104px; height: 104px; border-radius: 50%; border: 4px solid #fff; padding: 7px; }
-  .sprozilec span::before { content: ""; display: block; height: 100%; border-radius: 50%; background: #fff; transition: transform .12s; }
-  .sprozilec:hover span::before { transform: scale(.94); }
-  .sprozilec:active span::before { transform: scale(.8); }
-  .prvic .sprozilec span { animation: vabi 2s ease-out infinite; }
-  @keyframes vabi { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,.6); } 70%, 100% { box-shadow: 0 0 0 24px rgba(255,255,255,0); } }
-
-  /* ULOV: zadnje ujete fotografije */
-  .ulov { position: fixed; right: 72px; top: 126px; z-index: 10; display: grid; gap: 8px; justify-items: end; list-style: none; }
-  .ulov button { display: block; width: 78px; height: 52px; background: #222 center/cover; border: 2px solid transparent; border-radius: 3px; transition: border-color .2s, transform .2s; animation: pade .45s cubic-bezier(.2,1.3,.4,1); }
-  .ulov button:hover { transform: scale(1.06); }
-  .ulov button[aria-current] { border-color: #fff; }
-  @keyframes pade { from { opacity: 0; transform: scale(1.7); } }
-
-  /* DELO: štirje vodoravni pasovi, izbrani se razpre */
-  .delo { position: fixed; inset: 0; z-index: 30; padding: 84px 0 58px; display: flex; flex-direction: column; gap: 3px; background: #0a0a0a; visibility: hidden; opacity: 0; transition: opacity .25s .1s, visibility 0s .4s; }
-  .delo a { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; transform: translateX(100vw); transition: transform .7s cubic-bezier(.16,1,.3,1), flex-grow .55s cubic-bezier(.2,.8,.2,1); }
-  .delo a:nth-of-type(even) { transform: translateX(-100vw); }
-  .delo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--y, 40%); transition: opacity .4s; }
-  .delo a::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.72), rgba(0,0,0,.1) 60%, transparent); }
-  .delo div { position: absolute; z-index: 1; left: 36px; right: 36px; bottom: 50%; transform: translateY(50%); }
-  .delo b { display: block; font-size: clamp(36px, 5vw, 84px); font-weight: 700; letter-spacing: -.035em; line-height: 1.05; }
-  .delo small { display: block; font-size: 17px; line-height: 1.4; max-height: 0; opacity: 0; transition: max-height .55s cubic-bezier(.2,.8,.2,1), opacity .3s; }
-  @media (hover: hover) {
-    .delo a:hover { flex-grow: 2.3; }
-    .delo a:hover small { max-height: 3em; opacity: 1; }
-    .delo:has(a:hover) a:not(:hover) img { opacity: .5; }
+  /* ==========================================================
+     HERO — HORIZONTAL CAROUSEL (only content on page)
+     ========================================================== */
+  .hero {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    background: #000;
   }
-  .delo a:focus-visible { flex-grow: 2.3; outline-offset: -4px; }
-  .delo a:focus-visible small { max-height: 3em; opacity: 1; }
-  .delo .tih { position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%); padding: 0 12px; }
-  .odprto .delo { visibility: visible; opacity: 1; transition: opacity .1s; }
-  .odprto .delo a { transform: none; }
+  .hero-track {
+    display: flex;
+    height: 100%;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+    touch-action: pan-x;
+  }
+  .hero-track::-webkit-scrollbar { display: none; }
 
-  @media (max-width: 1100px) { .nav { padding: 16px 24px; gap: 16px; } .cat-pill { padding: 8px 12px; font-size: 10px; letter-spacing: 1.5px; } .okvir { inset: 86px 24px 24px; } .ujeto .okvir { inset: 94px 38px 38px; } .besedilo { left: 52px; bottom: 56px; } .sprozilec { right: 52px; bottom: 50px; } .ulov { right: 52px; top: 108px; } }
+  .panel {
+    flex: 0 0 100vw;
+    width: 100vw;
+    height: 100%;
+    position: relative;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+  }
+  .panel-image {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    transform: scale(1.08);
+    transition: transform 8s ease-out;
+    will-change: transform;
+  }
+  .panel.in-view .panel-image { transform: scale(1); }
+  .panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(0,0,0,0.55) 0%,
+      rgba(0,0,0,0.10) 30%,
+      rgba(0,0,0,0.20) 65%,
+      rgba(0,0,0,0.85) 100%
+    );
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* Backgrounds — Komercialno → Dogodki → Šport → Koncerti */
+  .panel--komercialno .panel-image {
+    background-image: url('images/hero/komercialno.jpg');
+  }
+  .panel--dogodki .panel-image {
+    background-image: url('images/hero/dogodki.jpg');
+  }
+  .panel--sport .panel-image {
+    background-image: url('images/hero/sport.jpg');
+  }
+  .panel--koncerti .panel-image {
+    background-image: url('images/hero/koncerti.jpg');
+  }
+
+  .panel-content {
+    position: relative;
+    z-index: 2;
+    padding: 0 64px 90px 64px;
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .panel-num {
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: rgba(255,255,255,0.55);
+    margin-bottom: 18px;
+    font-weight: 500;
+  }
+  .panel-title {
+    font-size: clamp(56px, 12vw, 168px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 0.92;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .panel-desc {
+    font-size: clamp(15px, 1.2vw, 18px);
+    color: rgba(255,255,255,0.78);
+    max-width: 460px;
+    margin-bottom: 28px;
+    font-weight: 300;
+  }
+  .panel-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    font-weight: 600;
+    padding: 14px 22px;
+    border: 1px solid rgba(255,255,255,0.45);
+    border-radius: 999px;
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+  }
+  .panel-cta:hover {
+    background: #fff;
+    color: #0a0a0a;
+    border-color: #fff;
+    transform: translateY(-2px);
+  }
+  .panel-cta-arrow { transition: transform 0.25s ease; }
+  .panel-cta:hover .panel-cta-arrow { transform: translateX(4px); }
+
+  /* In-panel reveal (cascading) */
+  .panel .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .panel.in-view .reveal { opacity: 1; transform: none; }
+  .panel.in-view .reveal-delay-1 { transition-delay: 0.15s; }
+  .panel.in-view .reveal-delay-2 { transition-delay: 0.3s; }
+  .panel.in-view .reveal-delay-3 { transition-delay: 0.45s; }
+
+  /* MENJAVA FOTOGRAFIJ NA SLAJDU */
+  .panel-image .sloj { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; opacity: 0; transition: opacity 1.4s ease; }
+  .panel-image .sloj.na { opacity: 1; }
+
+  /* HERO ARROWS */
+  .hero-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 6;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.35);
+    border: 1px solid rgba(255,255,255,0.18);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+  }
+  .hero-arrow:hover:not(:disabled) {
+    background: #fff;
+    color: #0a0a0a;
+    border-color: #fff;
+    transform: translateY(-50%) scale(1.08);
+  }
+  .hero-arrow:disabled { opacity: 0.28; cursor: not-allowed; }
+  .hero-arrow--prev { left: 28px; }
+  .hero-arrow--next { right: 28px; }
+  .hero-arrow svg { width: 18px; height: 18px; }
+
+  /* HERO PROGRESS BAR */
+  .hero-progress {
+    position: absolute;
+    z-index: 6;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: rgba(255,255,255,0.06);
+  }
+  .hero-progress-bar {
+    height: 100%;
+    width: 25%;
+    background: #fff;
+    transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* ==========================================================
+     RESPONSIVE — TABLET
+     ========================================================== */
+  @media (max-width: 1100px) {
+    .nav { padding: 16px 24px; gap: 16px; }
+    .cat-pill { padding: 8px 12px; font-size: 10px; letter-spacing: 1.5px; }
+    .panel-content { padding: 0 40px 80px; }
+    .hero-arrow--prev { left: 18px; }
+    .hero-arrow--next { right: 18px; }
+  }
 
   @media (min-width: 761px) and (max-width: 860px) { .nav { gap: 10px; } .cat-pill { padding: 8px 9px; letter-spacing: 1px; } .nav-socials { gap: 8px; } .nav-socials a.nav-about { padding: 0 12px; letter-spacing: 1px; } }
 
-  /* TELEFON: gumbi spodaj, sprožilec pod desnim palcem, fotografija ostane prosta */
+  /* ==========================================================
+     RESPONSIVE — MOBILE
+     ========================================================== */
   @media (max-width: 760px) {
-    .nav { padding: 12px 18px; grid-template-columns: auto auto; justify-content: space-between; }
-    .logo-name { font-size: 14px; letter-spacing: 3px; } .logo-tag { font-size: 8px; letter-spacing: 4px; margin-top: 4px; }
-    .nav-cats, .nav-socials { display: none; } .hamburger { display: block; }
-    .senca { background: linear-gradient(rgba(0,0,0,.45), transparent 16%, transparent 44%, rgba(0,0,0,.62) 66%, rgba(0,0,0,.82)); }
-    .okvir { inset: 70px 14px calc(var(--b, 190px) + 36px); } .ujeto .okvir { inset: 82px 26px calc(var(--b, 190px) + 48px); }
-    .okvir i { width: 26px; height: 26px; }
-    .ulov { display: none; }
-    .besedilo { left: 20px; right: 20px; bottom: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); width: auto; }
-    h1, .besedilo h2 { font-size: clamp(34px, 10.4vw, 46px); }
-    .besedilo p { margin: 8px 0 14px; font-size: 16px; line-height: 1.4; }
-    .vrsta { height: 104px; margin-right: 96px; flex-direction: column; flex-wrap: nowrap; align-items: flex-start; justify-content: flex-start; gap: 6px; }
-    #uvod .vrsta { padding-top: 12px; } #lovi .vrsta { padding-top: 16px; }
-    .sprozilec { right: 20px; bottom: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); width: 76px; gap: 6px; font-size: 14px; line-height: 22px; }
-    .sprozilec span { width: 76px; height: 76px; border-width: 3px; padding: 5px; }
-    .delo { padding: 68px 0 50px; } .delo div { left: 20px; bottom: 12px; transform: none; } .delo b { font-size: 32px; } .delo .tih { bottom: 3px; }
+    .nav {
+      padding: 14px 18px;
+      grid-template-columns: auto auto;
+      justify-content: space-between;
+    }
+    .logo-name { font-size: 14px; letter-spacing: 3px; }
+    .logo-tag { font-size: 8px; letter-spacing: 4px; margin-top: 4px; }
+
+    /* On mobile: hide pill nav and socials, show hamburger */
+    .nav-cats { display: none; }
+    .nav-socials { display: none; }
+    .hamburger { display: block; }
+
+    .panel-content { padding: 0 22px 70px; }
+    .panel-num { font-size: 10px; margin-bottom: 12px; }
+    /* 13.5vw: najdaljša beseda (KOMERCIALNO) se vedno prilega širini */
+    .panel-title { font-size: clamp(32px, calc(12.6vw - 4px), 96px); }
+    .panel-desc { font-size: 15px; margin-bottom: 22px; }
+    .panel-cta { padding: 12px 18px; font-size: 10px; letter-spacing: 3px; }
+
+    .hero-arrow {
+      width: 42px;
+      height: 42px;
+    }
+    .hero-arrow--prev { left: 12px; }
+    .hero-arrow--next { right: 12px; }
+    .hero-arrow svg { width: 14px; height: 14px; }
+
+    /* Puščici spodaj desno (v višini gumba), da ne prekrivata fotografije */
+    .hero-arrow { top: auto; bottom: 70px; transform: none; }
+    .hero-arrow:hover:not(:disabled) { transform: scale(1.08); }
+    .hero-arrow--prev { left: auto; right: 64px; }
+    .hero-arrow--next { right: 14px; }
   }
-  @media (min-width: 761px) and (max-height: 520px) {
-    .nav { padding: 10px 32px; } .okvir, .ujeto .okvir { inset: 66px 24px 14px; } .besedilo { left: 44px; bottom: 26px; }
-    h1, .besedilo h2 { font-size: 34px; } .besedilo p { margin: 8px 0 10px; font-size: 15px; }
-    .sprozilec { right: 40px; bottom: 22px; gap: 4px; font-size: 14px; } .sprozilec span { width: 80px; height: 80px; padding: 5px; }
-    .ulov { top: 80px; right: 44px; display: flex; } .ulov button { width: 60px; height: 40px; } .delo { padding: 62px 0 46px; } .delo b { font-size: 30px; } .delo .tih { bottom: 1px; }
+
+  /* ==========================================================
+     RESPONSIVE — TELEFON LEŽEČE (nizek zaslon)
+     ========================================================== */
+  @media (max-height: 520px) and (orientation: landscape) {
+    .nav { padding-top: 10px; padding-bottom: 10px; }
+    .panel-content { padding: 0 72px 28px 32px; }
+    .panel-title { font-size: clamp(36px, 15vh, 72px); margin-bottom: 8px; }
+    .panel-desc { font-size: 13px; margin-bottom: 14px; max-width: 420px; }
+    .panel-cta { padding: 10px 16px; font-size: 10px; letter-spacing: 3px; }
+    .hero-arrow { width: 40px; height: 40px; top: auto; bottom: 28px; transform: none; }
+    .hero-arrow:hover:not(:disabled) { transform: scale(1.08); }
+    .hero-arrow--prev { left: auto; right: 66px; }
+    .hero-arrow--next { right: 18px; }
+    .hero-arrow svg { width: 14px; height: 14px; }
   }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+    .panel-image { transform: none !important; }
+  }
 </style>
 </head>
-<body class="prvic">
+<body>
 
 <!-- =================== NAVIGATION =================== -->
 <nav class="nav" id="nav">
 
   <!-- LEVO: logotip -->
-  <a href="./" class="logo" id="logo" aria-label="Jan Uršič Photography, na začetek">
+  <a href="#" class="logo">
     <span class="logo-name">Jan Uršič</span>
     <span class="logo-tag">Photography</span>
   </a>
 
-  <!-- SREDINA: kategorije  -->
-  <ul class="nav-cats" id="navCats" aria-label="Kategorije">
-    <li><a class="cat-pill" href="komercialno/">Komercialno</a></li>
-    <li><a class="cat-pill" href="dogodki/">Dogodki</a></li>
-    <li><a class="cat-pill" href="sport/">Šport</a></li>
-    <li><a class="cat-pill" href="koncerti/">Koncerti</a></li>
+  <!-- SREDINA: kategorije (pill nav) -->
+  <ul class="nav-cats" id="navCats" role="tablist" aria-label="Kategorije">
+    <li><button class="cat-pill active" data-index="0" role="tab" aria-selected="true">Komercialno</button></li>
+    <li><button class="cat-pill" data-index="1" role="tab" aria-selected="false">Dogodki</button></li>
+    <li><button class="cat-pill" data-index="2" role="tab" aria-selected="false">Šport</button></li>
+    <li><button class="cat-pill" data-index="3" role="tab" aria-selected="false">Koncerti</button></li>
   </ul>
 
   <!-- DESNO: social icons
@@ -362,10 +558,10 @@
 <!-- MOBILE OVERLAY MENU -->
 <div class="mobile-menu" id="mobileMenu">
   <ul class="mobile-menu-cats">
-    <li><a href="komercialno/">Komercialno</a></li>
-    <li><a href="dogodki/">Dogodki</a></li>
-    <li><a href="sport/">Šport</a></li>
-    <li><a href="koncerti/">Koncerti</a></li>
+    <li><button data-index="0" class="active">Komercialno</button></li>
+    <li><button data-index="1">Dogodki</button></li>
+    <li><button data-index="2">Šport</button></li>
+    <li><button data-index="3">Koncerti</button></li>
     <li class="mobile-about"><a href="o-meni/">O meni in kontakt</a></li>
   </ul>
   <div class="mobile-menu-socials">
@@ -375,420 +571,265 @@
   </div>
 </div>
 
-<main>
-  <canvas id="platno" aria-hidden="true"></canvas>
-  <div class="senca"></div>
-  <div class="okvir" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<!-- =================== HERO — HORIZONTAL CAROUSEL =================== -->
+<section class="hero" id="hero" aria-label="Portfolio kategorije">
 
-  <section class="besedilo" id="uvod">
-    <h1>Boste ujeli pravi trenutek?</h1>
-    <p>Jaz ga lovim na tekmah, koncertih in dogodkih. Pritisnite sprožilec in poskusite še vi.</p>
-    <div class="vrsta"><button class="gumb" data-delo>Poglej moje delo</button></div>
-  </section>
+  <div class="hero-track" id="heroTrack">
 
-  <section class="besedilo" id="zadetek" aria-live="polite" hidden>
-    <h2 id="naslov"></h2>
-    <p id="opis"></p>
-    <div class="vrsta"><a class="gumb" id="li" href="">Odpri galerijo</a><button class="tih" data-delo>Vse kategorije</button></div>
-  </section>
+    <!-- 1. KOMERCIALNO -->
+    <article class="panel panel--komercialno in-view" data-index="0">
+      <div class="panel-image" role="img" aria-label="Komercialna fotografija"></div>
+      <div class="panel-content">
+        <h1 class="panel-title reveal reveal-delay-1">Komercialno</h1>
+        <p class="panel-desc reveal reveal-delay-2">Fotografije, ki jih uporabite povsod: na spletu, v oglasih in na družbenih omrežjih.</p>
+        <!-- Ko boš pripravil podstran za to kategorijo, posodobi href. -->
+        <a href="komercialno/" class="panel-cta reveal reveal-delay-3">
+          Pokaži več
+          <span class="panel-cta-arrow">→</span>
+        </a>
+      </div>
+    </article>
 
-  <div class="besedilo" id="lovi" hidden><div class="vrsta"><button class="tih" data-delo>Vse kategorije</button></div></div>
+    <!-- 2. DOGODKI -->
+    <article class="panel panel--dogodki" data-index="1">
+      <div class="panel-image" role="img" aria-label="Fotografija dogodkov"></div>
+      <div class="panel-content">
+        <h2 class="panel-title reveal reveal-delay-1">Dogodki</h2>
+        <p class="panel-desc reveal reveal-delay-2">Dogodek traja en dan. Fotografije ostanejo.</p>
+        <a href="dogodki/" class="panel-cta reveal reveal-delay-3">
+          Pokaži več
+          <span class="panel-cta-arrow">→</span>
+        </a>
+      </div>
+    </article>
 
-  <button class="sprozilec" id="sprozi"><span></span><em id="napis" style="font-style:normal">Sprožite</em></button>
-  <ul class="ulov" id="ulov" aria-label="Vaše ujete fotografije"></ul>
+    <!-- 3. ŠPORT -->
+    <article class="panel panel--sport" data-index="2">
+      <div class="panel-image" role="img" aria-label="Športna fotografija"></div>
+      <div class="panel-content">
+        <h2 class="panel-title reveal reveal-delay-1">Šport</h2>
+        <p class="panel-desc reveal reveal-delay-2">Zmaga, poraz in vse, kar se zgodi vmes.</p>
+        <a href="sport/" class="panel-cta reveal reveal-delay-3">
+          Pokaži več
+          <span class="panel-cta-arrow">→</span>
+        </a>
+      </div>
+    </article>
 
-  <nav class="delo" id="delo" aria-label="Moje delo">
-    <a href="sport/"><img src="images/naslovnica/pas-sport.jpg" alt="" loading="lazy" style="--y: 38%"><div><b>Šport</b><small>Tekme, ekipe in športniki, z vso energijo, ki sodi zraven.</small></div></a>
-    <a href="koncerti/"><img src="images/naslovnica/pas-koncerti.jpg" alt="" loading="lazy" style="--y: 42%"><div><b>Koncerti</b><small>Svetloba, oder in množica.</small></div></a>
-    <a href="dogodki/"><img src="images/naslovnica/pas-dogodki.jpg" alt="" loading="lazy" style="--y: 45%"><div><b>Dogodki</b><small>Od uradnega dela programa do trenutka, ko se zrahljajo kravate.</small></div></a>
-    <a href="komercialno/"><img src="images/naslovnica/pas-komercialno.jpg" alt="" loading="lazy" style="--y: 52%"><div><b>Komercialno</b><small>Oblačila, izdelki, trgovine, lokali in vozila.</small></div></a>
-    <button class="tih" id="nazaj">Nazaj na lovljenje</button>
-  </nav>
-  <div class="zaklop" id="zaklop"></div>
-</main>
+    <!-- 4. KONCERTI -->
+    <article class="panel panel--koncerti" data-index="3">
+      <div class="panel-image" role="img" aria-label="Fotografija koncertov"></div>
+      <div class="panel-content">
+        <h2 class="panel-title reveal reveal-delay-1">Koncerti</h2>
+        <p class="panel-desc reveal reveal-delay-2">Svetloba, oder in množica, kot bi stali v prvi vrsti.</p>
+        <a href="koncerti/" class="panel-cta reveal reveal-delay-3">
+          Pokaži več
+          <span class="panel-cta-arrow">→</span>
+        </a>
+      </div>
+    </article>
 
+  </div>
+
+  <!-- Arrows -->
+  <button class="hero-arrow hero-arrow--prev" id="heroPrev" aria-label="Prejšnja kategorija" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
+  <button class="hero-arrow hero-arrow--next" id="heroNext" aria-label="Naslednja kategorija">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+  </button>
+
+  <!-- Progress bar -->
+  <div class="hero-progress" aria-hidden="true">
+    <div class="hero-progress-bar" id="heroProgressBar"></div>
+  </div>
+
+</section>
+
+<!-- =================== JAVASCRIPT =================== -->
 <script>
-{
-  // ============ MENI NA TELEFONU ============
-  const ham = document.getElementById('hamburger'), meni = document.getElementById('mobileMenu');
-  const odpriMeni = o => { meni.classList.toggle('open', o); ham.classList.toggle('open', o); ham.setAttribute('aria-expanded', o); budi(); };
-  ham.addEventListener('click', () => odpriMeni(!meni.classList.contains('open')));
-  meni.querySelectorAll('a').forEach(a => a.addEventListener('click', () => odpriMeni(false)));
+  // ============ HAMBURGER + MOBILE MENU ============
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
 
-  // ============ FOTOGRAFIJE ============
-  // [galerija, naslov]. Vrstni red = številka datoteke: LEZECE[0] je w1.jpg, POKONCNE[0] je t1.jpg.
-  // *-zaloga.jpg je mreža zamegljenih sličic za hitro gibanje (mesto 0 je prazno).
-  const POT = '';
-  const LEZECE = [
-  ["sport/ach-volley-vs-tours-vb", "ACH Volley – Tours VB"],
-  ["koncerti/uros-tjasa-kamnik", "Uroš & Tjaša – Kamnik"],
-  ["dogodki/animabit-zakljuc-ni-nastop", "Animabit – zaključni nastop"],
-  ["komercialno/cubu", "CUBU"],
-  ["sport/kriterij-tadeja-pogac-arja-2025", "Kriterij Tadeja Pogačarja 2025"],
-  ["koncerti/uros-tjas-a-snemalna-turneja-domz-ale", "Uroš & Tjaša – Domžale"],
-  ["dogodki/pgd-kamnikska-bistrica", "PGD Kamniška Bistrica"],
-  ["komercialno/ats-unimog-u5000", "ATS-Unimog U5000"],
-  ["sport/derbi-olimpija-maribor", "Derbi Olimpija – Maribor"],
-  ["koncerti/uros-tjasa-cerklje-na-gorenjskem", "Uroš & Tjaša – Cerklje na Gorenjskem"],
-  ["dogodki/narodne-nos-e-2025", "Narodne noše 2025"],
-  ["komercialno/lelosi-chicline", "Lelosi – Chicline kolekcija"],
-  ["sport/eventing-dolenja-vas", "Eventing Dolenja vas"],
-  ["koncerti/fehtarji-turneja-zan-ga-dej-celje", "Fehtarji – Zan'ga dej"],
-  ["dogodki/when-football-meets-business-nk-olimpija", "When Football Meets Business"],
-  ["komercialno/ats-unimog-u300", "ATS – Unimog U300"],
-  ["sport/uec-slovenija", "UEC Slovenija"],
-  ["koncerti/uros-tjasa-kamnik", "Uroš & Tjaša – Kamnik"],
-  ["dogodki/luci-pravljicne-sutne", "Luči pravljične Šutne"],
-  ["komercialno/mr-pet", "Mr. Pet"],
-  ["sport/kriterij-tadeja-pogacarja-2026", "Kriterij Tadeja Pogačarja 2026"],
-  ["koncerti/fehtarji-turneja-zan-ga-dej-celje", "Fehtarji – Zan'ga dej"],
-  ["dogodki/druzinski-dan-nk-olimpija", "Družinski dan – NK Olimpija"],
-  ["komercialno/ats-unimog-u300", "ATS – Unimog U300"],
-  ["sport/kriterij-tadeja-pogacarja-2026", "Kriterij Tadeja Pogačarja 2026"],
-  ["koncerti/uros-tjasa-kamnik", "Uroš & Tjaša – Kamnik"],
-  ["dogodki/pgd-kamniska-bistrica", "PGD Kamniška Bistrica"],
-  ["komercialno/cotman", "Cotman"],
-  ["sport/ach-volley-vs-tours-vb", "ACH Volley – Tours VB"],
-  ["koncerti/uros-tjas-a-snemalna-turneja-velenje", "Uroš & Tjaša – Velenje"],
-  ["dogodki/druzinski-dan-nk-olimpija", "Družinski dan – NK Olimpija"],
-  ["komercialno/cubu", "CUBU"],
-  ["sport/clvw-44-calcit-kamnik-vs-vakifbank-istanbul", "Calcit Volley – VakıfBank"],
-  ["koncerti/uros-tjasa-cerklje-na-gorenjskem", "Uroš & Tjaša – Cerklje na Gorenjskem"],
-  ["dogodki/animabit-zakljuc-ni-nastop", "Animabit – zaključni nastop"],
-  ["komercialno/lesmont", "Lesmont"],
-  ["sport/uec-slovenija", "UEC Slovenija"],
-  ["sport/uec-slovenija", "UEC Slovenija"],
-  ["sport/kriterij-tadeja-pogacarja-2026", "Kriterij Tadeja Pogačarja 2026"],
-  ["sport/kriterij-tadeja-pogacarja-2026", "Kriterij Tadeja Pogačarja 2026"],
-  ["sport/kriterij-tadeja-pogacarja-2026", "Kriterij Tadeja Pogačarja 2026"],
-  ["sport/eventing-dolenja-vas", "Eventing Dolenja vas"],
-  ["sport/eventing-dolenja-vas", "Eventing Dolenja vas"],
-  ["sport/derbi-olimpija-maribor", "Derbi Olimpija – Maribor"],
-  ["sport/derbi-olimpija-maribor", "Derbi Olimpija – Maribor"],
-  ["sport/derbi-olimpija-maribor", "Derbi Olimpija – Maribor"],
-  ["sport/ach-volley-vs-tours-vb", "ACH Volley – Tours VB"],
-  ["sport/ach-volley-vs-tours-vb", "ACH Volley – Tours VB"],
-  ["sport/kriterij-tadeja-pogac-arja-2025", "Kriterij Tadeja Pogačarja 2025"],
-  ["sport/kriterij-tadeja-pogac-arja-2025", "Kriterij Tadeja Pogačarja 2025"],
-  ["sport/calcit-kamnik-vs-fc-porto", "Calcit Volley – FC Porto"],
-  ["sport/calcit-kamnik-vs-fc-porto", "Calcit Volley – FC Porto"],
-  ["sport/calcit-kamnik-vs-fc-porto", "Calcit Volley – FC Porto"],
-  ["sport/clvw-44-calcit-kamnik-vs-vakifbank-istanbul", "Calcit Volley – VakıfBank"],
-  ["sport/clvw-37-calcit-kamnik-vs-numia-vero-volley-milano", "Calcit Volley – Vero Volley Milano"],
-  ["sport/clvw-37-calcit-kamnik-vs-numia-vero-volley-milano", "Calcit Volley – Vero Volley Milano"],
-  ["koncerti/uros-tjasa-kamnik", "Uroš & Tjaša – Kamnik"],
-  ["koncerti/uros-tjasa-kamnik", "Uroš & Tjaša – Kamnik"],
-  ["koncerti/uros-tjasa-kamnik", "Uroš & Tjaša – Kamnik"],
-  ["koncerti/uros-tjasa-kamnik", "Uroš & Tjaša – Kamnik"],
-  ["koncerti/uros-tjasa-kamnik", "Uroš & Tjaša – Kamnik"],
-  ["koncerti/uros-tjasa-cerklje-na-gorenjskem", "Uroš & Tjaša – Cerklje na Gorenjskem"],
-  ["koncerti/uros-tjasa-cerklje-na-gorenjskem", "Uroš & Tjaša – Cerklje na Gorenjskem"],
-  ["koncerti/uros-tjasa-cerklje-na-gorenjskem", "Uroš & Tjaša – Cerklje na Gorenjskem"],
-  ["koncerti/uros-tjas-a-snemalna-turneja-krs-ko", "Uroš & Tjaša – Krško"],
-  ["koncerti/uros-tjas-a-snemalna-turneja-krs-ko", "Uroš & Tjaša – Krško"],
-  ["koncerti/uros-tjas-a-snemalna-turneja-krs-ko", "Uroš & Tjaša – Krško"],
-  ["koncerti/uros-tjas-a-snemalna-turneja-krs-ko", "Uroš & Tjaša – Krško"],
-  ["koncerti/uros-tjas-a-snemalna-turneja-maribor", "Uroš & Tjaša – Maribor"],
-  ["koncerti/uros-tjas-a-snemalna-turneja-maribor", "Uroš & Tjaša – Maribor"],
-  ["koncerti/uros-tjas-a-snemalna-turneja-maribor", "Uroš & Tjaša – Maribor"],
-  ["koncerti/uros-tjas-a-snemalna-turneja-domz-ale", "Uroš & Tjaša – Domžale"],
-  ["koncerti/uros-tjas-a-snemalna-turneja-domz-ale", "Uroš & Tjaša – Domžale"],
-  ["koncerti/uros-tjas-a-snemalna-turneja-domz-ale", "Uroš & Tjaša – Domžale"],
-  ["koncerti/uros-tjas-a-snemalna-turneja-velenje", "Uroš & Tjaša – Velenje"],
-  ["koncerti/uros-tjas-a-snemalna-turneja-velenje", "Uroš & Tjaša – Velenje"],
-  ["koncerti/fehtarji-turneja-zan-ga-dej-celje", "Fehtarji – Zan'ga dej"],
-  ["koncerti/fehtarji-turneja-zan-ga-dej-celje", "Fehtarji – Zan'ga dej"],
-  ["koncerti/fehtarji-turneja-zan-ga-dej-celje", "Fehtarji – Zan'ga dej"],
-  ["koncerti/fehtarji-turneja-zan-ga-dej-celje", "Fehtarji – Zan'ga dej"],
-  ["dogodki/calcit-sport-novoletna-zabav", "Calcit sport – novoletna zabava"],
-  ["dogodki/win-association", "WIN Association"],
-  ["dogodki/win-association", "WIN Association"],
-  ["dogodki/sop-70-let", "SOP 70 let"],
-  ["dogodki/sop-70-let", "SOP 70 let"],
-  ["dogodki/pgd-kamniska-bistrica", "PGD Kamniška Bistrica"],
-  ["dogodki/pgd-kamniska-bistrica", "PGD Kamniška Bistrica"],
-  ["dogodki/kul-petek", "Kul petek"],
-  ["dogodki/kul-petek", "Kul petek"],
-  ["dogodki/elektro-gorenjska", "Elektro Gorenjska"],
-  ["dogodki/elektro-gorenjska", "Elektro Gorenjska"],
-  ["dogodki/luci-pravljicne-sutne", "Luči pravljične Šutne"],
-  ["dogodki/when-football-meets-business-nk-olimpija", "When Football Meets Business"],
-  ["dogodki/druzinski-dan-nk-olimpija", "Družinski dan – NK Olimpija"],
-  ["dogodki/narodne-nos-e-2025", "Narodne noše 2025"],
-  ["dogodki/narodne-nos-e-2025", "Narodne noše 2025"],
-  ["dogodki/pgd-kamnikska-bistrica", "PGD Kamniška Bistrica"],
-  ["dogodki/pgd-kamnikska-bistrica", "PGD Kamniška Bistrica"],
-  ["dogodki/kul-petek-2025", "KUL petek 2025"],
-  ["dogodki/pohod-ob-reki-2025", "Pohod ob reki 2025"],
-  ["dogodki/animabit-zakljuc-ni-nastop", "Animabit – zaključni nastop"],
-  ["dogodki/animabit-zakljuc-ni-nastop", "Animabit – zaključni nastop"],
-  ["dogodki/ir-image-dogodek-za-poslovne-partnerje", "IR Image – dogodek za partnerje"],
-  ["dogodki/ir-image-dogodek-za-poslovne-partnerje", "IR Image – dogodek za partnerje"],
-  ["dogodki/naj-s-portnik-obc-ine-kamnik-2025", "Naj športnik občine Kamnik 2025"],
-  ["dogodki/naj-s-portnik-obc-ine-kamnik-2025", "Naj športnik občine Kamnik 2025"],
-  ["komercialno/cubu", "CUBU"],
-  ["komercialno/cubu", "CUBU"],
-  ["komercialno/cubu", "CUBU"],
-  ["komercialno/cubu", "CUBU"],
-  ["komercialno/mr-pet-btc", "Mr. Pet"],
-  ["komercialno/mr-pet-btc", "Mr. Pet"],
-  ["komercialno/mr-pet-btc", "Mr. Pet"],
-  ["komercialno/mr-pet", "Mr. Pet"],
-  ["komercialno/mr-pet", "Mr. Pet"],
-  ["komercialno/mr-pet", "Mr. Pet"],
-  ["komercialno/ats-unimog-u5000", "ATS-Unimog U5000"],
-  ["komercialno/ats-unimog-u5000", "ATS-Unimog U5000"],
-  ["komercialno/ats-unimog-u5000", "ATS-Unimog U5000"],
-  ["komercialno/ats-unimog-u5000", "ATS-Unimog U5000"],
-  ["komercialno/lelosi-chicline", "Lelosi – Chicline kolekcija"],
-  ["komercialno/lelosi-chicline", "Lelosi – Chicline kolekcija"],
-  ["komercialno/lelosi-chicline", "Lelosi – Chicline kolekcija"],
-  ["komercialno/lelosi-chicline", "Lelosi – Chicline kolekcija"],
-  ["komercialno/lelosi-chicline", "Lelosi – Chicline kolekcija"],
-  ["komercialno/cotman", "Cotman"],
-  ["komercialno/cotman", "Cotman"],
-  ["komercialno/cotman", "Cotman"],
-  ["komercialno/ats-unimog-u300", "ATS – Unimog U300"],
-  ["komercialno/ats-unimog-u300", "ATS – Unimog U300"],
-  ["komercialno/ats-unimog-u300", "ATS – Unimog U300"],
-  ["komercialno/ats-unimog-u300", "ATS – Unimog U300"],
-  ["komercialno/lesmont", "Lesmont"],
-  ["komercialno/lesmont", "Lesmont"]
-];
-  const POKONCNE = [
-  ["sport/uec-slovenija", "UEC Slovenija"],
-  ["koncerti/uros-tjasa-cerklje-na-gorenjskem", "Uroš & Tjaša – Cerklje na Gorenjskem"],
-  ["dogodki/pgd-kamniska-bistrica", "PGD Kamniška Bistrica"],
-  ["komercialno/cubu", "CUBU"],
-  ["sport/eventing-dolenja-vas", "Eventing Dolenja vas"],
-  ["koncerti/uros-tjas-a-snemalna-turneja-domz-ale", "Uroš & Tjaša – Domžale"],
-  ["dogodki/narodne-nos-e-2025", "Narodne noše 2025"],
-  ["komercialno/ats-unimog-u5000", "ATS-Unimog U5000"],
-  ["sport/kriterij-tadeja-pogacarja-2026", "Kriterij Tadeja Pogačarja 2026"],
-  ["koncerti/uros-tjasa-cerklje-na-gorenjskem", "Uroš & Tjaša – Cerklje na Gorenjskem"],
-  ["dogodki/luci-pravljicne-sutne", "Luči pravljične Šutne"],
-  ["komercialno/lelosi-chicline", "Lelosi – Chicline kolekcija"],
-  ["sport/kriterij-tadeja-pogac-arja-2025", "Kriterij Tadeja Pogačarja 2025"],
-  ["koncerti/uros-tjasa-kamnik", "Uroš & Tjaša – Kamnik"],
-  ["dogodki/narodne-nos-e-2025", "Narodne noše 2025"],
-  ["komercialno/cotman", "Cotman"],
-  ["sport/uec-slovenija", "UEC Slovenija"],
-  ["koncerti/uros-tjasa-kamnik", "Uroš & Tjaša – Kamnik"],
-  ["dogodki/narodne-nos-e-2025", "Narodne noše 2025"],
-  ["komercialno/ats-unimog-u5000", "ATS-Unimog U5000"],
-  ["sport/derbi-olimpija-maribor", "Derbi Olimpija – Maribor"],
-  ["koncerti/uros-tjas-a-snemalna-turneja-krs-ko", "Uroš & Tjaša – Krško"],
-  ["dogodki/pgd-kamniska-bistrica", "PGD Kamniška Bistrica"],
-  ["komercialno/ats-unimog-u300", "ATS – Unimog U300"],
-  ["sport/uec-slovenija", "UEC Slovenija"],
-  ["sport/eventing-dolenja-vas", "Eventing Dolenja vas"],
-  ["sport/derbi-olimpija-maribor", "Derbi Olimpija – Maribor"],
-  ["sport/kriterij-tadeja-pogac-arja-2025", "Kriterij Tadeja Pogačarja 2025"],
-  ["sport/kriterij-tadeja-pogac-arja-2025", "Kriterij Tadeja Pogačarja 2025"],
-  ["sport/kriterij-tadeja-pogac-arja-2025", "Kriterij Tadeja Pogačarja 2025"],
-  ["sport/ach-volley-vs-tours-vb", "ACH Volley – Tours VB"],
-  ["sport/ach-volley-vs-tours-vb", "ACH Volley – Tours VB"],
-  ["sport/calcit-kamnik-vs-fc-porto", "Calcit Volley – FC Porto"],
-  ["sport/clvw-44-calcit-kamnik-vs-vakifbank-istanbul", "Calcit Volley – VakıfBank"],
-  ["sport/clvw-37-calcit-kamnik-vs-numia-vero-volley-milano", "Calcit Volley – Vero Volley Milano"],
-  ["sport/calcit-kamnik-vs-fc-porto", "Calcit Volley – FC Porto"],
-  ["koncerti/uros-tjasa-kamnik", "Uroš & Tjaša – Kamnik"],
-  ["koncerti/uros-tjasa-kamnik", "Uroš & Tjaša – Kamnik"],
-  ["koncerti/uros-tjasa-kamnik", "Uroš & Tjaša – Kamnik"],
-  ["koncerti/uros-tjasa-cerklje-na-gorenjskem", "Uroš & Tjaša – Cerklje na Gorenjskem"],
-  ["koncerti/uros-tjasa-cerklje-na-gorenjskem", "Uroš & Tjaša – Cerklje na Gorenjskem"],
-  ["koncerti/uros-tjasa-cerklje-na-gorenjskem", "Uroš & Tjaša – Cerklje na Gorenjskem"],
-  ["koncerti/uros-tjas-a-snemalna-turneja-krs-ko", "Uroš & Tjaša – Krško"],
-  ["koncerti/uros-tjas-a-snemalna-turneja-krs-ko", "Uroš & Tjaša – Krško"],
-  ["koncerti/uros-tjas-a-snemalna-turneja-krs-ko", "Uroš & Tjaša – Krško"],
-  ["koncerti/uros-tjas-a-snemalna-turneja-maribor", "Uroš & Tjaša – Maribor"],
-  ["koncerti/uros-tjas-a-snemalna-turneja-maribor", "Uroš & Tjaša – Maribor"],
-  ["koncerti/uros-tjas-a-snemalna-turneja-domz-ale", "Uroš & Tjaša – Domžale"],
-  ["koncerti/uros-tjas-a-snemalna-turneja-domz-ale", "Uroš & Tjaša – Domžale"],
-  ["koncerti/uros-tjas-a-snemalna-turneja-velenje", "Uroš & Tjaša – Velenje"],
-  ["koncerti/uros-tjas-a-snemalna-turneja-velenje", "Uroš & Tjaša – Velenje"],
-  ["koncerti/fehtarji-turneja-zan-ga-dej-celje", "Fehtarji – Zan'ga dej"],
-  ["dogodki/pgd-kamniska-bistrica", "PGD Kamniška Bistrica"],
-  ["dogodki/narodne-nos-e-2025", "Narodne noše 2025"],
-  ["dogodki/calcit-sport-novoletna-zabav", "Calcit sport – novoletna zabava"],
-  ["dogodki/win-association", "WIN Association"],
-  ["dogodki/sop-70-let", "SOP 70 let"],
-  ["dogodki/pgd-kamniska-bistrica", "PGD Kamniška Bistrica"],
-  ["dogodki/kul-petek", "Kul petek"],
-  ["dogodki/elektro-gorenjska", "Elektro Gorenjska"],
-  ["dogodki/when-football-meets-business-nk-olimpija", "When Football Meets Business"],
-  ["dogodki/pgd-kamnikska-bistrica", "PGD Kamniška Bistrica"],
-  ["dogodki/animabit-zakljuc-ni-nastop", "Animabit – zaključni nastop"],
-  ["dogodki/ir-image-dogodek-za-poslovne-partnerje", "IR Image – dogodek za partnerje"],
-  ["dogodki/naj-s-portnik-obc-ine-kamnik-2025", "Naj športnik občine Kamnik 2025"],
-  ["dogodki/naj-s-portnik-obc-ine-kamnik-2025", "Naj športnik občine Kamnik 2025"],
-  ["dogodki/pohod-ob-reki-2025", "Pohod ob reki 2025"],
-  ["dogodki/kul-petek-2025", "KUL petek 2025"],
-  ["komercialno/ats-unimog-u5000", "ATS-Unimog U5000"],
-  ["komercialno/lelosi-chicline", "Lelosi – Chicline kolekcija"],
-  ["komercialno/lelosi-chicline", "Lelosi – Chicline kolekcija"],
-  ["komercialno/lelosi-chicline", "Lelosi – Chicline kolekcija"],
-  ["komercialno/lelosi-chicline", "Lelosi – Chicline kolekcija"],
-  ["komercialno/lelosi-chicline", "Lelosi – Chicline kolekcija"],
-  ["komercialno/cotman", "Cotman"],
-  ["komercialno/mr-pet-btc", "Mr. Pet"],
-  ["komercialno/mr-pet", "Mr. Pet"],
-  ["komercialno/mr-pet", "Mr. Pet"],
-  ["komercialno/lesmont", "Lesmont"],
-  ["komercialno/lesmont", "Lesmont"],
-  ["komercialno/ats-unimog-u300", "ATS – Unimog U300"]
-];
-  const IME = { sport: 'Šport', koncerti: 'Koncerti', dogodki: 'Dogodki', komercialno: 'Komercialno' };
-  const MIR = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const $ = id => document.getElementById(id), T = document.body;
-  const omeji = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mehko = t => t * t * (3 - 2 * t);
-
-  const platno = $('platno'), x = platno.getContext('2d');
-  let W, H, pokonci, vrsta = [], ostre = {}, hitro, seznam, crka;
-  let p = 0, stanje = 'uvod', skok = null, zadnji = 0, raf = 0;
-  const ulov = [];
-
-  // Ob vsakem obisku se iz zaloge izžreba nov izbor: enako fotografij na kategorijo, vsakič
-  // čim več različnih galerij, kategorije se izmenjujejo. Prva ima prostor za besedilo.
-  const NA_KATEGORIJO = { w: 9, t: 6 };
-  const PRVE = { w: [5, 24, 26, 30, 37, 64, 75, 130], t: [2, 9, 17, 18, 31, 37, 41, 45, 58] };
-  const mesaj = l => l.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
-  function izzrebaj() {
-    const prva = mesaj(PRVE[crka])[0], n = NA_KATEGORIJO[crka];
-    const kup = Object.keys(IME).map(kat => {
-      const galerije = {};
-      mesaj(seznam.map((f, i) => i + 1).filter(i => seznam[i - 1][0].startsWith(kat + '/') && i !== prva)).forEach(i => (galerije[seznam[i - 1][0]] ||= []).push(i));
-      const po = mesaj(Object.values(galerije)), izbor = [];
-      for (let j = 0; izbor.length < n; j++) izbor.push(...po.map(g => g[j]).filter(Boolean));
-      return izbor.slice(0, seznam[prva - 1][0].startsWith(kat + '/') ? n - 1 : n);
-    });
-    vrsta = [];
-    for (let j = 0; j < n; j++) vrsta.push(...mesaj(kup.map(l => l[j]).filter(Boolean)));
-    vrsta.unshift(prva);
+  hamburger.addEventListener('click', () => {
+    const isOpen = mobileMenu.classList.toggle('open');
+    hamburger.classList.toggle('open', isOpen);
+    hamburger.setAttribute('aria-expanded', isOpen);
+  });
+  function closeMobileMenu() {
+    mobileMenu.classList.remove('open');
+    hamburger.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
   }
-  const slika = i => ostre[i] ||= Object.assign(new Image(), { onload: budi, src: `images/naslovnica/${crka}${i}.jpg` });
-  const kateri = k => vrsta[((k % vrsta.length) + vrsta.length) % vrsta.length];
-
-  function izberi() {
-    const po = innerHeight > innerWidth; if (po === pokonci) return false;
-    pokonci = po; crka = po ? 't' : 'w'; seznam = po ? POKONCNE : LEZECE; ostre = {};
-    izzrebaj(); slika(vrsta[0]);
-    hitro = Object.assign(new Image(), { onload: budi, src: `images/naslovnica/${crka}-zaloga.jpg` });
-    return true;
-  }
-
-  function nalozi(I, sx, sy, sw, sh, X, a) {
-    const k = Math.max(W / sw, H / sh), w = W / k, h = H / k;
-    x.globalAlpha = a; x.drawImage(I, sx + (sw - w) / 2, sy + (sh - h) * .42, w, h, X, 0, W + 1, H);
-  }
-  function kader(k, X, ostrina) {
-    if (X >= W || X <= -W) return;
-    const i = kateri(k), I = slika(i), ok = I.complete && I.naturalWidth;
-    if (hitro.naturalWidth && !(ok && ostrina >= 1)) {
-      const st = 12, sw = pokonci ? 100 : 180, sh = pokonci ? 150 : 120;
-      nalozi(hitro, i % st * sw + 1, (i / st | 0) * sh + 1, sw - 2, sh - 2, X, 1);
-    }
-    if (ok && ostrina > 0) nalozi(I, 0, 0, I.naturalWidth, I.naturalHeight, X, ostrina);
-  }
-
-  function narisi(t) {
-    raf = 0; const dt = Math.min(.05, (t - (zadnji || t)) / 1000); zadnji = t;
-    const miruje = T.classList.contains('odprto') || meni.classList.contains('open');
-    let ostrina = 1;
-    if (stanje === 'uvod' && !MIR && hitro.naturalWidth) { stanje = 'teče'; p += .1; }
-    if (stanje === 'teče') {
-      // vsaka fotografija šine mimo in za hip skoraj obstane, da jo je mogoče ujeti
-      const odmik = Math.abs(p - Math.round(p)) * 2;
-      const hitrost = .3 + 3 * mehko(omeji(odmik * 1.25));
-      if (!miruje) p += hitrost * dt;
-      ostrina = 1 - omeji((Math.abs(p - Math.round(p)) * 2 - .1) / .4);
-    }
-    if (skok) {
-      const f = omeji((t - skok.t) / skok.d), c = f - 1, e = 1 + 2.1 * c * c * c + 1.1 * c * c; // kratek zasuk čez cilj
-      p = skok.a + (skok.b - skok.a) * e; ostrina = Math.max(skok.o, omeji((f - .3) / .4));
-      if (f === 1) { p = skok.b; skok = null; stanje = 'ujeto'; }
-    }
-    const i = Math.floor(p), f = p - i;
-    x.globalAlpha = 1; x.fillStyle = '#0a0a0a'; x.fillRect(0, 0, W, H);
-    kader(i, -f * W, ostrina); if (f > .0005) kader(i + 1, (1 - f) * W, ostrina);
-    for (let n = 2; n < 5; n++) slika(kateri(i + n)); // naslednje tri se nalagajo vnaprej
-    if (skok || (!miruje && !MIR && stanje !== 'ujeto')) budi(); else zadnji = 0;
-  }
-  function budi() { raf ||= requestAnimationFrame(narisi); }
-
-  // ============ LOVLJENJE ============
-  function izpisi(k) {
-    const i = kateri(k), f = seznam[i - 1];
-    oznaci(f[0].split('/')[0]); $('naslov').textContent = IME[f[0].split('/')[0]];
-    $('opis').textContent = f[1];
-    $('li').href = POT + f[0] + '/';
-    $('zadetek').classList.remove('noter'); void $('zadetek').offsetWidth; $('zadetek').classList.add('noter');
-    const n = ulov.indexOf(k); if (n < 0) { ulov.push(k); if (ulov.length > 4) ulov.shift(); }
-    // sličice se dodajajo na konec, obstoječe ostanejo
-    const el = $('ulov');
-    [...el.children].forEach(li => { if (!ulov.includes(+li.dataset.k)) li.remove(); });
-    if (n < 0) {
-      const li = document.createElement('li'), b = document.createElement('button');
-      li.dataset.k = k; b.style.backgroundImage = `url(images/naslovnica/${crka}${i}.jpg)`; b.setAttribute('aria-label', 'Pokaži: ' + f[1]);
-      b.onclick = () => pojdi(k); li.append(b); el.append(li);
-    }
-    [...el.children].forEach(li => +li.dataset.k === k ? li.firstChild.setAttribute('aria-current', 'true') : li.firstChild.removeAttribute('aria-current'));
-    el.hidden = ulov.length < 2;
-  }
-  // kategorija ujete fotografije je v zgornjem meniju bela, kot na straneh kategorij
-  const oznaci = kat => document.querySelectorAll('.cat-pill').forEach(a => a.classList.toggle('active', !!kat && a.textContent.trim() === IME[kat]));
-  function pojdi(k) { p = k; skok = null; stanje = 'ujeto'; pokazi(k); budi(); }
-  function pokazi(k) {
-    T.classList.add('ujeto'); T.classList.remove('prvic');
-    $('uvod').hidden = $('lovi').hidden = true; $('zadetek').hidden = false; $('napis').textContent = 'Še enkrat'; izpisi(k); mere();
-  }
-  function sprozi() {
-    if (skok) return;
-    if (stanje === 'ujeto') { // spusti in lovi naprej
-      oznaci(); T.classList.remove('ujeto'); $('zadetek').hidden = true; $('lovi').hidden = false; $('napis').textContent = 'Sprožite'; mere();
-      [...$('ulov').children].forEach(li => li.firstChild.removeAttribute('aria-current'));
-      if (MIR) { p = Math.round(p) + 1; stanje = 'uvod'; } else { stanje = 'teče'; p += .1; zadnji = 0; }
-      budi(); return;
-    }
-    const b = Math.round(p + (stanje === 'teče' ? .12 : 0)), odmik = Math.abs(p - b);
-    $('zaklop').animate([{ opacity: 1 }, { opacity: 1, offset: .45 }, { opacity: 0 }], { duration: MIR ? 1 : 140 });
-    navigator.vibrate?.(18);
-    skok = { t: performance.now(), a: p, b, d: MIR ? 1 : 260 + 380 * odmik, o: stanje === 'uvod' ? 1 : 0 };
-    pokazi(b); budi();
-  }
-  $('sprozi').onclick = sprozi; platno.onclick = sprozi;
-  addEventListener('keydown', e => {
-    if (e.key === 'Escape') { odpriMeni(false); delo(false); }
-    if (e.key === ' ' && e.target === T && !T.classList.contains('odprto')) { e.preventDefault(); sprozi(); }
+  mobileMenu.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('click', closeMobileMenu);
   });
 
-  // ============ ŠTIRI KATEGORIJE ============
-  let vir = null;
-  function delo(o, od) {
-    if (o === T.classList.contains('odprto')) return;
-    T.classList.toggle('odprto', o); zadnji = 0; budi();
-    // na pregledu kategorij ni odprta nobena, zato v meniju ni bele oznake
-    oznaci(!o && stanje === 'ujeto' && seznam[kateri(Math.round(p)) - 1][0].split('/')[0]);
-    if (o) { vir = od; $('nazaj').focus({ preventScroll: true, focusVisible: false }); } else vir?.focus({ preventScroll: true, focusVisible: false });
-  }
-  document.querySelectorAll('[data-delo]').forEach(b => b.onclick = () => delo(true, b));
-  $('nazaj').onclick = () => delo(false);
-  $('logo').onclick = e => { e.preventDefault(); odpriMeni(false); delo(false); };
+  // ============ HERO HORIZONTAL CAROUSEL ============
+  const track = document.getElementById('heroTrack');
+  const panels = Array.from(track.querySelectorAll('.panel'));
+  const navPills = Array.from(document.querySelectorAll('.nav-cats .cat-pill'));
+  const mobilePills = Array.from(document.querySelectorAll('.mobile-menu-cats button'));
+  const allPills = [...navPills, ...mobilePills];
+  const prevBtn = document.getElementById('heroPrev');
+  const nextBtn = document.getElementById('heroNext');
+  const progressBar = document.getElementById('heroProgressBar');
 
-  function mere() { T.style.setProperty('--b', document.querySelector('.besedilo:not([hidden])').offsetHeight + 'px'); }
-  function velikost() {
-    const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
-    platno.width = W * d; platno.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
-    if (izberi() && stanje !== 'uvod') { // obrat telefona: druge fotografije, zato začni znova
-      p = 0; skok = null; stanje = 'uvod'; ulov.length = 0; $('ulov').replaceChildren();
-      oznaci(); T.classList.remove('ujeto'); $('zadetek').hidden = $('lovi').hidden = true; $('uvod').hidden = false; $('napis').textContent = 'Sprožite';
-    }
-    mere(); budi();
+  let currentIndex = 0;
+
+  function panelWidth() {
+    return track.clientWidth;
   }
-  addEventListener('resize', velikost);
-  document.fonts?.ready.then(mere);
-  velikost();
-}
+
+  function updateUI() {
+    navPills.forEach((p) => {
+      const idx = parseInt(p.dataset.index, 10);
+      const isActive = idx === currentIndex;
+      p.classList.toggle('active', isActive);
+      p.setAttribute('aria-selected', isActive);
+    });
+    mobilePills.forEach((p) => {
+      p.classList.toggle('active', parseInt(p.dataset.index, 10) === currentIndex);
+    });
+    panels.forEach((p, i) => {
+      p.classList.toggle('in-view', i === currentIndex);
+    });
+    prevBtn.disabled = currentIndex === 0;
+    nextBtn.disabled = currentIndex === panels.length - 1;
+    const progress = ((currentIndex + 1) / panels.length) * 100;
+    progressBar.style.width = progress + '%';
+  }
+
+  function goTo(index, smooth = true) {
+    index = Math.max(0, Math.min(panels.length - 1, index));
+    currentIndex = index;
+    if (smooth) {
+      track.scrollTo({ left: index * panelWidth(), behavior: 'smooth' });
+    } else {
+      track.scrollLeft = index * panelWidth();
+    }
+    updateUI();
+  }
+
+  prevBtn.addEventListener('click', () => goTo(currentIndex - 1));
+  nextBtn.addEventListener('click', () => goTo(currentIndex + 1));
+  allPills.forEach((p) => {
+    p.addEventListener('click', () => goTo(parseInt(p.dataset.index, 10)));
+  });
+
+  // Sync active state on native horizontal scroll (touch/trackpad)
+  let scrollSyncTimeout;
+  track.addEventListener('scroll', () => {
+    clearTimeout(scrollSyncTimeout);
+    scrollSyncTimeout = setTimeout(() => {
+      const newIndex = Math.round(track.scrollLeft / panelWidth());
+      if (newIndex !== currentIndex) {
+        currentIndex = newIndex;
+        updateUI();
+      }
+    }, 80);
+  }, { passive: true });
+
+  // Keyboard navigation
+  window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); goTo(currentIndex + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(currentIndex - 1); }
+  });
+
+  // Wheel → horizontal (no vertical fallback on this page)
+  let wheelLock = false;
+  window.addEventListener('wheel', (e) => {
+    if (e.shiftKey) return;
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.3) return;
+    e.preventDefault();
+    if (wheelLock) return;
+    if (Math.abs(e.deltaY) < 8) return;
+
+    const goingFwd = e.deltaY > 0;
+    if (goingFwd && currentIndex >= panels.length - 1) return;
+    if (!goingFwd && currentIndex <= 0) return;
+
+    wheelLock = true;
+    goTo(currentIndex + (goingFwd ? 1 : -1));
+    setTimeout(() => { wheelLock = false; }, 650);
+  }, { passive: false });
+
+  // Resize: re-snap to current panel without animation
+  let resizeTimeout;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(() => goTo(currentIndex, false), 100);
+  });
+
+  // ============ MENJAVA FOTOGRAFIJ NA SLAJDU ============
+  // Prva je glavna fotografija kategorije (ozadje slajda), ostale so iz drugih galerij. w = ležeča, t = pokončna.
+  const FOTKE = {
+    komercialno: [
+      {"w": "images/hero/komercialno.jpg", "t": "images/hero/komercialno.jpg"},
+      {"w": "komercialno/ats-unimog-u300/photos/05.jpg", "t": "komercialno/ats-unimog-u300/photos/07.jpg"},
+      {"w": "komercialno/cubu/photos/07.jpg", "t": "komercialno/cubu/photos/05.jpg"},
+      {"w": "komercialno/lesmont/photos/05.jpg", "t": "komercialno/lesmont/photos/05.jpg"}
+    ],
+    dogodki: [
+      {"w": "images/hero/dogodki.jpg", "t": "images/hero/dogodki.jpg"},
+      {"w": "dogodki/pgd-kamniska-bistrica/photos/17.jpg", "t": "dogodki/pgd-kamniska-bistrica/photos/24.jpg"},
+      {"w": "dogodki/luci-pravljicne-sutne/photos/07.jpg", "t": "dogodki/luci-pravljicne-sutne/photos/10.jpg"},
+      {"w": "dogodki/when-football-meets-business-nk-olimpija/photos/09.jpg", "t": "dogodki/when-football-meets-business-nk-olimpija/photos/09.jpg"}
+    ],
+    sport: [
+      {"w": "images/hero/sport.jpg", "t": "images/hero/sport.jpg"},
+      {"w": "sport/derbi-olimpija-maribor/photos/43.jpg", "t": "sport/derbi-olimpija-maribor/photos/38.jpg"},
+      {"w": "sport/eventing-dolenja-vas/photos/04.jpg", "t": "sport/eventing-dolenja-vas/photos/06.jpg"},
+      {"w": "sport/ach-volley-vs-tours-vb/photos/13.jpg", "t": "sport/ach-volley-vs-tours-vb/photos/05.jpg"}
+    ],
+    koncerti: [
+      {"w": "images/hero/koncerti.jpg", "t": "images/hero/koncerti.jpg"},
+      {"w": "koncerti/fehtarji-turneja-zan-ga-dej-celje/photos/03.jpg", "t": "koncerti/fehtarji-turneja-zan-ga-dej-celje/photos/11.jpg"},
+      {"w": "koncerti/uros-tjas-a-snemalna-turneja-velenje/photos/29.jpg", "t": "koncerti/uros-tjas-a-snemalna-turneja-velenje/photos/27.jpg"},
+      {"w": "koncerti/uros-tjasa-kamnik/photos/04.jpg", "t": "koncerti/uros-tjasa-kamnik/photos/05.jpg"}
+    ]
+  };
+  const CAS = 5000;
+  const MIR = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pokonci = matchMedia('(orientation: portrait)');
+  // manjše različice dela Netlify; če je ni, se naloži izvirna fotografija
+  const manjsa = (src, w) => `/.netlify/images?url=/${src}&w=${w}&q=80`;
+  const slajdi = panels.map((panel) => ({
+    fotke: FOTKE[panel.className.match(/panel--(\w+)/)[1]], katera: 0, okno: panel.querySelector('.panel-image'),
+  }));
+  function pokaziFotko(s, k) {
+    s.katera = k;
+    const f = s.fotke[k], kljuc = k + (pokonci.matches ? 't' : 'w');
+    const zamenjaj = () => {
+      if (s.katera === k) s.okno.querySelectorAll('.sloj').forEach((l) => l.classList.toggle('na', l.dataset.k === kljuc));
+    };
+    if (!k) { zamenjaj(); return; }
+    let sloj = s.okno.querySelector(`[data-k="${kljuc}"]`);
+    if (!sloj) {
+      const src = pokonci.matches ? f.t : f.w;
+      sloj = new Image(); sloj.alt = ''; sloj.className = 'sloj'; sloj.dataset.k = kljuc;
+      sloj.onerror = () => { sloj.onerror = null; sloj.src = src; };
+      sloj.src = manjsa(src, pokonci.matches ? 1200 : 2000);
+      s.okno.append(sloj);
+    }
+    sloj.decode().catch(() => {}).then(() => { void sloj.offsetWidth; if (sloj.naturalWidth) zamenjaj(); });
+  }
+  let odprt = 0, od = performance.now();
+  setInterval(() => {
+    if (odprt !== currentIndex) { odprt = currentIndex; od = performance.now(); return; }
+    if (MIR || document.hidden || mobileMenu.classList.contains('open')) { od = performance.now(); return; }
+    if (performance.now() - od < CAS) return;
+    od = performance.now();
+    const s = slajdi[currentIndex];
+    pokaziFotko(s, (s.katera + 1) % s.fotke.length);
+  }, 250);
+  pokonci.addEventListener('change', () => slajdi.forEach((s) => pokaziFotko(s, s.katera)));
+
+  // Initial UI sync
+  updateUI();
 </script>
+
 </body>
 </html>
