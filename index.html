@@ -324,6 +324,13 @@
   .panel--koncerti .panel-image {
     background-image: url('images/hero/koncerti.jpg');
   }
+  /* Pokončen zaslon pokaže le ozek del ležeče fotke: izrez sledi motivu */
+  @media (orientation: portrait) {
+    .panel--komercialno .panel-image { background-position-x: 82%; }
+    .panel--dogodki .panel-image { background-position-x: 63%; }
+    .panel--sport .panel-image { background-position-x: 76%; }
+    .panel--koncerti .panel-image { background-position-x: 41%; }
+  }
 
   .panel-content {
     position: relative;
@@ -764,25 +771,25 @@
   });
 
   // ============ MENJAVA FOTOGRAFIJ NA SLAJDU ============
-  // Prva je glavna fotografija kategorije (ozadje slajda), ostale so iz drugih galerij. w = ležeča, t = pokončna.
+  // Prva je glavna fotografija kategorije (ozadje slajda), ostale so iz drugih galerij. w = ležeča, t = pokončna. x = vodoravni izrez pokončne v % (brez njega 50).
   const FOTKE = {
     komercialno: [
       {"w": "images/hero/komercialno.jpg", "t": "images/hero/komercialno.jpg"},
-      {"w": "komercialno/ats-unimog-u300/photos/05.jpg", "t": "komercialno/ats-unimog-u300/photos/07.jpg"},
-      {"w": "komercialno/cubu/photos/07.jpg", "t": "komercialno/cubu/photos/05.jpg"},
+      {"w": "komercialno/ats-unimog-u300/photos/05.jpg", "t": "komercialno/ats-unimog-u300/photos/07.jpg", "x": 95},
+      {"w": "komercialno/cubu/photos/07.jpg", "t": "komercialno/cubu/photos/05.jpg", "x": 60},
       {"w": "komercialno/lesmont/photos/05.jpg", "t": "komercialno/lesmont/photos/05.jpg"}
     ],
     dogodki: [
       {"w": "images/hero/dogodki.jpg", "t": "images/hero/dogodki.jpg"},
       {"w": "dogodki/pgd-kamniska-bistrica/photos/17.jpg", "t": "dogodki/pgd-kamniska-bistrica/photos/24.jpg"},
       {"w": "dogodki/luci-pravljicne-sutne/photos/07.jpg", "t": "dogodki/luci-pravljicne-sutne/photos/10.jpg"},
-      {"w": "dogodki/when-football-meets-business-nk-olimpija/photos/09.jpg", "t": "dogodki/when-football-meets-business-nk-olimpija/photos/09.jpg"}
+      {"w": "dogodki/when-football-meets-business-nk-olimpija/photos/09.jpg", "t": "dogodki/when-football-meets-business-nk-olimpija/photos/09.jpg", "x": 41}
     ],
     sport: [
       {"w": "images/hero/sport.jpg", "t": "images/hero/sport.jpg"},
       {"w": "sport/derbi-olimpija-maribor/photos/43.jpg", "t": "sport/derbi-olimpija-maribor/photos/38.jpg"},
       {"w": "sport/eventing-dolenja-vas/photos/04.jpg", "t": "sport/eventing-dolenja-vas/photos/06.jpg"},
-      {"w": "sport/ach-volley-vs-tours-vb/photos/13.jpg", "t": "sport/ach-volley-vs-tours-vb/photos/05.jpg"}
+      {"w": "sport/ach-volley-vs-tours-vb/photos/13.jpg", "t": "sport/ach-volley-vs-tours-vb/photos/05.jpg", "x": 36}
     ],
     koncerti: [
       {"w": "images/hero/koncerti.jpg", "t": "images/hero/koncerti.jpg"},
@@ -810,6 +817,7 @@
     if (!sloj) {
       const src = pokonci.matches ? f.t : f.w;
       sloj = new Image(); sloj.alt = ''; sloj.className = 'sloj'; sloj.dataset.k = kljuc;
+      if (pokonci.matches && f.x) sloj.style.objectPosition = f.x + '% 42%';
       sloj.onerror = () => { sloj.onerror = null; sloj.src = src; };
       sloj.src = manjsa(src, pokonci.matches ? 1200 : 2000);
       s.okno.append(sloj);
