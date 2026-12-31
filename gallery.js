@@ -2,8 +2,9 @@
    Postavitev galerije "Zgodba" (projektne strani)
    Pokončna fotka dobi veliko mesto, ob njej sta dve ležeči; stran se
    menja levo/desno, vmes so vrste ležečih. Fotke se nikoli ne obrežejo.
-   Vklopi se samo, če je v galeriji vsaj ena pokončna fotka in imajo vse
-   zapisano širino in višino. Sicer ostanejo stolpci iz style.css.
+   Galerije s samimi ležečimi dobijo izmenično vrste po tri in dve.
+   Vklopi se, če imajo vse fotke zapisano širino in višino. Sicer ostanejo
+   stolpci iz style.css (v Safariju se tam kak stolpec začne 16 px nižje).
    Naložiti se mora PRED skripto za povečavo, da ta sledi vrstnemu redu.
    ============================================================ */
 (() => {
@@ -15,7 +16,7 @@
     return { el, r: img.getAttribute('width') / img.getAttribute('height') };
   });
   const isPortrait = (p) => p.r < 1;
-  if (!photos.every((p) => p.r > 0 && isFinite(p.r)) || !photos.some(isPortrait)) return;
+  if (!photos.length || !photos.every((p) => p.r > 0 && isFinite(p.r))) return;
 
   // Slog je tu, da postavitev in njena skripta vedno sodita skupaj.
   const style = document.createElement('style');

@@ -143,7 +143,7 @@
 - **Frontend:** vanilla HTML + CSS + JavaScript (no framework)
 - **Fonti:** Inter (Google Fonts)
 - **Domov (karusel, od 31. 12. 2026):** štirje slajdi (Komercialno, Dogodki, Šport, Koncerti). Prva fotka slajda je `images/hero/<kategorija>.jpg` (ozadje v CSS), ostale tri so iz galerij in so naštete v seznamu FOTKE v `index.html` (w = ležeča, t = pokončna), menjava na 5 s, manjše različice dela Netlify Image CDN. Ob izbrisu galerije popravi seznam FOTKE. Prejšnja naslovnica »Ujemi« je v commitu 7c2e895; njene slike v `images/naslovnica/` stran ne uporablja več, razen `deli.jpg` (slika za predogled povezav), ki mora ostati.
-- **Project gallery:** CSS masonry (column-count) ali »Zgodba« (gallery.js), povečava v site.js
+- **Project gallery:** »Zgodba« (gallery.js) v vseh galerijah, povečava v site.js
 - **site.js (od 27. 12. 2026):** skupna skripta vseh kategorij in galerij (meni, povečava s potegom prsta in gumbom nazaj, naslednja galerija). Naloži se ZA gallery.js. Popravek v tej datoteki velja za vse podstrani, vanje ne piši več skript. Naslovnica in O meni imata svojo.
 - **Manjše fotke:** `srcset` kaže na Netlify Image CDN (`/.netlify/images?url=…&w=…`), ki sam naredi WebP v pravi velikosti; v repu so samo izvirne fotke. Obseg se šteje v prenos podatkov. Lokalno teh naslovov ni, zato site.js naloži izvirno fotko. V predlogah: `srcset_attrs()`.
 - **Naslednja galerija:** site.js jo ob drsenju prebere s strani kategorije (vrstni red kartic), zato je ni treba vpisovati.
@@ -295,7 +295,7 @@ Netlify MCP connector je povezan v Cowork. Orodja:
 
 ## 🧠 KLJUČNE ODLOČITVE (zakaj je stvari tako kot je)
 
-- **Postavitev "Zgodba" (gallery.js, 23. 12. 2026):** galerije z vsaj eno pokončno fotko: velika pokončna ob dveh ležečih, vmes vrste ležečih, brez obrezovanja. Potrebuje `width`/`height` na `<img>` (vpiše ju objavi_web.py) in se naloži pred skripto za povečavo. Galerije s samimi ležečimi ostanejo v stolpcih. Nad 1600 px širine dobi blok še tretjo enoto (pokončna ali dve ležeči).
+- **Postavitev "Zgodba" (gallery.js, 23. 12. 2026):** galerije z vsaj eno pokončno fotko: velika pokončna ob dveh ležečih, vmes vrste ležečih, brez obrezovanja. Potrebuje `width`/`height` na `<img>` (vpiše ju objavi_web.py) in se naloži pred skripto za povečavo. Od 31. 12. 2026 velja tudi za galerije s samimi ležečimi (vrste po tri in dve): v stolpcih se je v Safariju kak stolpec začel 16 px nižje. Vsaka projektna stran mora naložiti gallery.js pred site.js. Nad 1600 px širine dobi blok še tretjo enoto (pokončna ali dve ležeči).
 
 - **Mreža čez cel zaslon (23. 12. 2026):** `.container` nima več omejitve 1400 px; robova sta poravnana z menijem (36 px).
 
